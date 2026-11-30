@@ -40,6 +40,4 @@ export type GetNextPanelStateArgs = {
   layoutMode: TransactionsPageLayoutMode;
   panel: Exclude<TransactionsPageVisiblePanel, null>;
   visiblePanel: TransactionsPageVisiblePanel;
-  isTransactionsFiltersOpen: boolean;
-  isTransactionsTotalsOpen: boolean;
 };

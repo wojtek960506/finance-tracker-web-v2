@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FORM_BUTTON_SIZE_CLASS } from '@shared/consts';
 import { Button } from '@shared/ui';
+import { ActiveFiltersCountBadge } from '@transactions/components/shared';
 import { useTransactionsPageContext } from '@transactions/components/transactions-page/context';
 
 export const ShowFiltersButton = () => {
@@ -26,16 +27,7 @@ export const ShowFiltersButton = () => {
       <span aria-hidden="true" className="hidden sm:inline">
         {t('filters')}
       </span>
-      <span
-        aria-hidden="true"
-        className={clsx(
-          'inline-flex size-6 items-center justify-center rounded-full',
-          'border border-1 text-xs font-semibold',
-          activeFiltersCount > 0 ? 'bg-bt-primary text-white' : 'bg-bg text-text-muted',
-        )}
-      >
-        {activeFiltersCount}
-      </span>
+      <ActiveFiltersCountBadge count={activeFiltersCount} />
     </Button>
   );
 };

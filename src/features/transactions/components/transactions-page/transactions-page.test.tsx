@@ -326,7 +326,7 @@ describe('TransactionsPage', () => {
     expect(screen.getByRole('button', { name: 'nextPage' })).toBeInTheDocument();
   });
 
-  it('uses a shared side area for totals and filters on lg screens', async () => {
+  it('always shows totals or filters on lg screens and switches only on inactive button click', async () => {
     const user = userEvent.setup();
     mocks.mediaQueries['(min-width: 1024px)'] = true;
     mocks.getTransactions.mockResolvedValueOnce({
@@ -348,8 +348,17 @@ describe('TransactionsPage', () => {
     );
 
     expect(await screen.findByText('Groceries')).toBeInTheDocument();
+    expect(screen.getByText('totals-panel')).toBeInTheDocument();
+    expect(screen.queryByText('filters-panel')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /hideTotals/i }));
+    expect(screen.getByText('totals-panel')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /showFilters/i }));
+    expect(screen.getByText('filters-panel')).toBeInTheDocument();
+    expect(screen.queryByText('totals-panel')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /hideFilters/i }));
     expect(screen.getByText('filters-panel')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /showTotals/i }));
@@ -357,8 +366,7 @@ describe('TransactionsPage', () => {
     expect(screen.queryByText('filters-panel')).not.toBeInTheDocument();
   });
 
-  it('shows totals on the left and filters on the right on xl screens', async () => {
-    const user = userEvent.setup();
+  it('always shows totals and filters on xl screens and hides panel toggle buttons', async () => {
     mocks.mediaQueries['(min-width: 1024px)'] = true;
     mocks.mediaQueries['(min-width: 1400px)'] = true;
     mocks.getTransactions.mockResolvedValueOnce({
@@ -380,11 +388,44 @@ describe('TransactionsPage', () => {
     );
 
     expect(await screen.findByText('Groceries')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /showTotals/i }));
-    await user.click(screen.getByRole('button', { name: /showFilters/i }));
-
     expect(screen.getByText('totals-panel')).toBeInTheDocument();
     expect(screen.getByText('filters-panel')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Totals/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Filters/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'newTransaction' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'exportTransactions' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps drawer toggle behavior on small screens', async () => {
+    const user = userEvent.setup();
+    mocks.getTransactions.mockResolvedValueOnce({
+      ...emptyResponse,
+      total: 1,
+      totalPages: 1,
+      items: [makeTransaction({ id: 'tx-1', description: 'Groceries' })],
+    });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <TransactionsPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('Groceries')).toBeInTheDocument();
+    expect(screen.queryByText('totals-panel')).not.toBeInTheDocument();
+    expect(screen.queryByText('filters-panel')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /showFilters/i }));
+    expect(screen.getByText('filters-panel')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /hideFilters/i }));
+    expect(screen.queryByText('filters-panel')).not.toBeInTheDocument();
   });
 });

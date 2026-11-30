@@ -1,3 +1,4 @@
+export { ActiveFiltersCountBadge } from './active-filters-count-badge';
 export { CurrencyCollapsibleCard } from './currency-collapsible-card';
 export { CurrencyCollapsibleCardHeader } from './currency-collapsible-card/currency-collapsible-card-header';
 export { CurrencySelectField } from './currency-select-field';
