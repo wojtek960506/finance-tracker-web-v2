@@ -20,11 +20,13 @@ const mockSummary: DashboardSummaryResponseDTO = {
     totalItems: 42,
     totalExpenseAmount: 3200,
     totalIncomeAmount: 6500,
+    netAmount: 3300,
     byCurrency: {
       PLN: {
         totalItems: 42,
         totalExpenseAmount: 3200,
         totalIncomeAmount: 6500,
+        netAmount: 3300,
       },
     },
   },
@@ -34,6 +36,7 @@ const mockSummary: DashboardSummaryResponseDTO = {
     totalPnL: 5000,
     roiPercentage: 11.11,
     instrumentsCount: 5,
+    netAmount: 5000,
   },
   vehicles: {
     totalVehicles: 2,
@@ -41,11 +44,13 @@ const mockSummary: DashboardSummaryResponseDTO = {
     totalFuelSpentPln: 2500,
     totalMaintenanceSpentPln: 1500,
     totalEquipmentSpentPln: 200,
+    netAmount: -4200,
   },
   sports: {
     totalCostPln: 950,
     totalEntries: 20,
     categoriesCount: 2,
+    netAmount: -950,
   },
   recentTransactions: [],
 };

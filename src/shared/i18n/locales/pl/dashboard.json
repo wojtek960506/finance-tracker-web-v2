@@ -1,0 +1,50 @@
+{
+  "title": "Pulpit główny",
+  "subtitle": "Przegląd finansów i aktywności we wszystkich modułach",
+  "cards": {
+    "net": "Bilans netto",
+    "transactions": {
+      "title": "Transakcje",
+      "spending": "Suma wydatków",
+      "income": "Suma przychodów",
+      "count": "{{count}} transakcji",
+      "count_one": "{{count}} transakcja",
+      "action": "Przejdź do transakcji"
+    },
+    "investments": {
+      "title": "Inwestycje",
+      "valuation": "Wycena portfela",
+      "profit": "Wynik (P&L)",
+      "count": "{{count}} instrumentów",
+      "count_one": "{{count}} instrument",
+      "action": "Przejdź do inwestycji"
+    },
+    "vehicles": {
+      "title": "Pojazdy",
+      "spending": "Wydatki na flotę",
+      "count": "{{count}} pojazdów",
+      "count_one": "{{count}} pojazd",
+      "action": "Przejdź do pojazdów"
+    },
+    "sports": {
+      "title": "Sport",
+      "spending": "Wydatki sportowe",
+      "count": "{{count}} aktywności",
+      "count_one": "{{count}} aktywność",
+      "action": "Przejdź do sportu"
+    }
+  },
+  "recentTransactions": {
+    "title": "Ostatnie transakcje",
+    "subtitle": "Ostatnie {{count}} zarejestrowanych transakcji",
+    "showMore": "Pokaż więcej",
+    "emptyTitle": "Brak transakcji",
+    "emptyDescription": "Dodaj pierwszą transakcję, aby zobaczyć ją w tym miejscu.",
+    "addTransaction": "Nowa transakcja"
+  },
+  "loadingTitle": "Ładowanie pulpitu...",
+  "loadingDescription": "Pobieranie podsumowań domen i ostatnich transakcji.",
+  "errorTitle": "Nie udało się załadować pulpitu",
+  "errorDescription": "Wystąpił błąd podczas pobierania podsumowania danych.",
+  "retry": "Spróbuj ponownie"
+}

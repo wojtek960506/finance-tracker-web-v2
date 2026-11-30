@@ -5156,11 +5156,13 @@ export interface components {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
         };
         DashboardTransactionsSummaryInput: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
             byCurrency?: {
                 [key: string]: components["schemas"]["DashboardTransactionCurrencyItemInput"];
             };
@@ -5171,6 +5173,7 @@ export interface components {
             totalPnL: number;
             roiPercentage: number;
             instrumentsCount: number;
+            netAmount: number;
         };
         DashboardVehiclesSummaryInput: {
             totalVehicles: number;
@@ -5178,11 +5181,13 @@ export interface components {
             totalFuelSpentPln: number;
             totalMaintenanceSpentPln: number;
             totalEquipmentSpentPln: number;
+            netAmount: number;
         };
         DashboardSportsSummaryInput: {
             totalCostPln: number;
             totalEntries: number;
             categoriesCount: number;
+            netAmount: number;
         };
         DashboardSummaryResponseInput: {
             /** @enum {string} */
@@ -6560,11 +6565,13 @@ export interface components {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
         };
         DashboardTransactionsSummary: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
             byCurrency?: {
                 [key: string]: components["schemas"]["DashboardTransactionCurrencyItem"];
             };
@@ -6575,6 +6582,7 @@ export interface components {
             totalPnL: number;
             roiPercentage: number;
             instrumentsCount: number;
+            netAmount: number;
         };
         DashboardVehiclesSummary: {
             totalVehicles: number;
@@ -6582,11 +6590,13 @@ export interface components {
             totalFuelSpentPln: number;
             totalMaintenanceSpentPln: number;
             totalEquipmentSpentPln: number;
+            netAmount: number;
         };
         DashboardSportsSummary: {
             totalCostPln: number;
             totalEntries: number;
             categoriesCount: number;
+            netAmount: number;
         };
         DashboardSummaryResponse: {
             /** @enum {string} */

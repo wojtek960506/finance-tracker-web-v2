@@ -19,18 +19,18 @@ describe('PublicLayout', () => {
     expect(screen.getByText('Public')).toBeInTheDocument();
   });
 
-  it('redirects to transactions when authenticated', () => {
+  it('redirects to home when authenticated', () => {
     render(
       <MemoryRouter initialEntries={['/public']}>
         <Routes>
           <Route element={<PublicLayout isAuthenticated />}>
             <Route path="/public" element={<div>Public</div>} />
           </Route>
-          <Route path="/transactions" element={<div>Transactions</div>} />
+          <Route path="/" element={<div>Home</div>} />
         </Routes>
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Transactions')).toBeInTheDocument();
+    expect(screen.getByText('Home')).toBeInTheDocument();
   });
 });

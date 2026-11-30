@@ -143,6 +143,14 @@ describe('Navigation', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('renders home navigation item pointing to /', () => {
+    render(<Navigation />);
+
+    const homeItem = screen.getByRole('button', { name: 'home' });
+    expect(homeItem).toBeInTheDocument();
+    expect(homeItem).toHaveAttribute('data-to', '/');
+  });
+
   it('uses left indicator position when navigation is from the left', () => {
     render(<Navigation />);
 

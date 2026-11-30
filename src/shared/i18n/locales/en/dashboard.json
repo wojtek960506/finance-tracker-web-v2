@@ -1,0 +1,50 @@
+{
+  "title": "Dashboard",
+  "subtitle": "Overview of your finances and domains",
+  "cards": {
+    "net": "Net",
+    "transactions": {
+      "title": "Transactions",
+      "spending": "Total Spending",
+      "income": "Total Income",
+      "count": "{{count}} transactions",
+      "count_one": "{{count}} transaction",
+      "action": "View transactions"
+    },
+    "investments": {
+      "title": "Investments",
+      "valuation": "Portfolio Valuation",
+      "profit": "Total P&L",
+      "count": "{{count}} instruments",
+      "count_one": "{{count}} instrument",
+      "action": "View investments"
+    },
+    "vehicles": {
+      "title": "Vehicles",
+      "spending": "Fleet Spending",
+      "count": "{{count}} vehicles",
+      "count_one": "{{count}} vehicle",
+      "action": "View vehicles"
+    },
+    "sports": {
+      "title": "Sports",
+      "spending": "Sport Expenses",
+      "count": "{{count}} activities",
+      "count_one": "{{count}} activity",
+      "action": "View sports"
+    }
+  },
+  "recentTransactions": {
+    "title": "Recent Transactions",
+    "subtitle": "Last {{count}} recorded transactions",
+    "showMore": "View all",
+    "emptyTitle": "No transactions found",
+    "emptyDescription": "Start by adding your first transaction to see it here.",
+    "addTransaction": "New transaction"
+  },
+  "loadingTitle": "Loading dashboard...",
+  "loadingDescription": "Consolidating your financial and domain statistics.",
+  "errorTitle": "Unable to load dashboard",
+  "errorDescription": "An error occurred while retrieving summary metrics.",
+  "retry": "Try again"
+}
