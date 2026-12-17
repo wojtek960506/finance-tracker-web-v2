@@ -43,6 +43,9 @@ export const CreateOperationModal = ({
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ['operations'] });
       void queryClient.invalidateQueries({ queryKey: ['instruments'] });
+      void queryClient.invalidateQueries({
+        queryKey: ['instrument', variables.instrumentId],
+      });
       void queryClient.invalidateQueries({ queryKey: ['investments-summary'] });
       pushToast({
         variant: 'success',

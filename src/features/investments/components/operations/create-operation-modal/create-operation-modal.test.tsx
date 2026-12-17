@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -43,6 +44,7 @@ describe('CreateOperationModal', () => {
       ownerId: 'user-1',
     });
 
+    const invalidateQueriesSpy = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
     const onClose = vi.fn();
 
     renderWithProviders(
@@ -75,6 +77,9 @@ describe('CreateOperationModal', () => {
       );
     });
 
+    expect(invalidateQueriesSpy).toHaveBeenCalledWith({
+      queryKey: ['instrument', 'inst-1'],
+    });
     expect(onClose).toHaveBeenCalled();
   });
 });
