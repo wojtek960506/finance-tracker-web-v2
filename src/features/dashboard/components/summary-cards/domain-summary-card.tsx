@@ -5,12 +5,22 @@ import { Link } from 'react-router-dom';
 
 import { Card } from '@ui';
 
+export type DomainSummaryMetricRow = {
+  label: string;
+  value: string;
+  variant?: 'positive' | 'negative' | 'neutral';
+  testId?: string;
+};
+
 export type DomainSummaryCardProps = {
   title: string;
   primaryValue: string;
   primaryLabel?: string;
+  primaryVariant?: 'default' | 'positive' | 'negative' | 'neutral';
+  primarySize?: 'default' | 'lg';
   secondaryValue?: string;
   secondaryLabel?: string;
+  metricRows?: DomainSummaryMetricRow[];
   netValue?: string;
   netLabel?: string;
   netVariant?: 'positive' | 'negative' | 'neutral';
@@ -28,8 +38,11 @@ export const DomainSummaryCard = ({
   title,
   primaryValue,
   primaryLabel,
+  primaryVariant = 'default',
+  primarySize = 'default',
   secondaryValue,
   secondaryLabel,
+  metricRows,
   netValue,
   netLabel,
   netVariant = 'neutral',
@@ -42,6 +55,20 @@ export const DomainSummaryCard = ({
   actionLabel,
   testId,
 }: DomainSummaryCardProps) => {
+  const rows: DomainSummaryMetricRow[] = [
+    ...(metricRows ?? []),
+    ...(netValue
+      ? [
+          {
+            label: netLabel || 'Net',
+            value: netValue,
+            variant: netVariant,
+            testId: testId ? `${testId}-net` : 'domain-card-net',
+          },
+        ]
+      : []),
+  ];
+
   return (
     <Link
       to={to}
@@ -79,7 +106,17 @@ export const DomainSummaryCard = ({
             {primaryLabel && (
               <span className="text-xs text-text-muted">{primaryLabel}</span>
             )}
-            <span className="text-xl font-bold tracking-tight text-fg sm:text-2xl">
+            <span
+              className={clsx(
+                'font-bold tracking-tight',
+                primarySize === 'lg' ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl',
+                primaryVariant === 'default' && 'text-fg',
+                primaryVariant === 'positive' && 'text-emerald-500 dark:text-emerald-400',
+                primaryVariant === 'negative' && 'text-destructive',
+                primaryVariant === 'neutral' && 'text-text-muted',
+              )}
+              data-testid={testId ? `${testId}-primary-value` : undefined}
+            >
               {primaryValue}
             </span>
           </div>
@@ -98,26 +135,32 @@ export const DomainSummaryCard = ({
             </div>
           )}
 
-          {netValue && (
-            <div
-              className={clsx(
-                'mt-3 flex items-center justify-between rounded-xl px-2.5 py-1.5',
-                'border border-card-border/40 bg-bg/50 text-xs sm:text-sm',
-              )}
-              data-testid={testId ? `${testId}-net` : 'domain-card-net'}
-            >
-              <span className="text-text-muted">{netLabel || 'Net'}</span>
-              <span
-                className={clsx(
-                  'font-semibold tabular-nums',
-                  netVariant === 'positive' && 'text-emerald-500 dark:text-emerald-400',
-                  netVariant === 'negative' && 'text-destructive',
-                  netVariant === 'neutral' && 'text-text-muted',
-                )}
-                data-testid={testId ? `${testId}-net-value` : 'domain-card-net-value'}
-              >
-                {netValue}
-              </span>
+          {rows.length > 0 && (
+            <div className="mt-3 flex flex-col gap-1.5">
+              {rows.map((row) => (
+                <div
+                  key={row.label}
+                  className={clsx(
+                    'flex items-center justify-between rounded-xl px-2.5 py-1.5',
+                    'border border-card-border/40 bg-bg/50 text-xs sm:text-sm',
+                  )}
+                  data-testid={row.testId}
+                >
+                  <span className="text-text-muted">{row.label}</span>
+                  <span
+                    className={clsx(
+                      'font-semibold tabular-nums',
+                      row.variant === 'positive' &&
+                        'text-emerald-500 dark:text-emerald-400',
+                      row.variant === 'negative' && 'text-destructive',
+                      (!row.variant || row.variant === 'neutral') && 'text-text-muted',
+                    )}
+                    data-testid={row.testId ? `${row.testId}-value` : undefined}
+                  >
+                    {row.value}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>

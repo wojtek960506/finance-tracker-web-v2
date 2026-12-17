@@ -3,8 +3,28 @@
   "subtitle": "Overview of your finances and domains",
   "cards": {
     "net": "Net",
+    "netWorth": {
+      "title": "Net Worth",
+      "total": "Total Net Worth",
+      "liquidCash": "liquid cash",
+      "investments": "Investments",
+      "action": "View net worth"
+    },
+    "survival": {
+      "title": "Survival Horizon (0 Income)",
+      "basis": "Based on expenses from the last 12 months",
+      "noData": "No completed-month data",
+      "action": "View financial independence",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "monthsUnit_one": "month",
+      "monthsUnit_other": "months",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years"
+    },
     "transactions": {
       "title": "Transactions",
+      "netLabel": "Net (excluding transfers & exchanges)",
       "spending": "Total Spending",
       "income": "Total Income",
       "count": "{{count}} transactions",

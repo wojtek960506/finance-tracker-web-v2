@@ -16,6 +16,12 @@ vi.mock('@shared/api', () => ({
 
 const mockSummary: DashboardSummaryResponseDTO = {
   baseCurrency: 'PLN',
+  netWorth: {
+    total: 120000,
+    liquidCash: 70000,
+    investments: 50000,
+    survivalMonths: 24.5,
+  },
   transactions: {
     totalItems: 42,
     totalExpenseAmount: 3200,

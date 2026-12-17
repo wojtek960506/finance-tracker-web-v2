@@ -3,8 +3,34 @@
   "subtitle": "Обзор ваших финансов и ключевых разделов",
   "cards": {
     "net": "Чистый итог",
+    "netWorth": {
+      "title": "Стоимость активов",
+      "total": "Общий капитал",
+      "liquidCash": "ликвидные средства",
+      "investments": "Инвестиции",
+      "action": "Перейти к капиталу"
+    },
+    "survival": {
+      "title": "Запас прочности (0 дохода)",
+      "basis": "На основе расходов за последние 12 месяцев",
+      "noData": "Нет данных за полные месяцы",
+      "action": "Перейти к финансовой независимости",
+      "months_one": "{{count}} месяц",
+      "months_few": "{{count}} месяца",
+      "months_many": "{{count}} месяцев",
+      "months_other": "{{count}} месяца",
+      "monthsUnit_one": "месяц",
+      "monthsUnit_few": "месяца",
+      "monthsUnit_many": "месяцев",
+      "monthsUnit_other": "месяца",
+      "years_one": "{{count}} год",
+      "years_few": "{{count}} года",
+      "years_many": "{{count}} лет",
+      "years_other": "{{count}} года"
+    },
     "transactions": {
       "title": "Транзакции",
+      "netLabel": "Чистый итог (без переводов и обменов)",
       "spending": "Общие расходы",
       "income": "Общие доходы",
       "count": "{{count}} транзакций",

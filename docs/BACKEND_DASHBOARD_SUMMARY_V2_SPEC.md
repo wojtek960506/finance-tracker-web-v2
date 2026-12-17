@@ -61,14 +61,14 @@ export interface DashboardSummaryResponse {
    - Reuse the existing `GET /api/net-worth/` service logic normalized to `baseCurrency`.
    - `total = liquidCash + investments`.
 
-2. **`survivalMonths` (0-income baseline, last 12 months)**:
-   - Reuse the `zeroIncomeBaseline.netWorthMonths` calculation from `GET /api/net-worth/independence` with a fixed **12-month** lookback window (`periodMonths = 12`).
-   - Formula:
-     - Compute `avgMonthlyGrossExpenses` = total non-trashed `expense` transactions over the last 12 months (normalized to `baseCurrency`, **excluding internal transfers** `myAccount` and `exchange`) divided by `12` (or active months if consistent with `/api/net-worth/independence`).
-     - If `avgMonthlyGrossExpenses > 0`:
-       `survivalMonths = total / avgMonthlyGrossExpenses`
-     - If `avgMonthlyGrossExpenses <= 0`:
-       `survivalMonths = null`
+2. **`survivalMonths` (0-income baseline, up to 12 completed calendar months)**:
+   - Reuse the `zeroIncomeBaseline.netWorthMonths` calculation from `GET /api/net-worth/independence`:
+     - Window covers **completed calendar months** (up to 12 months prior to the current incomplete month).
+     - For newer users with fewer than 12 completed months of history, `monthsCount` is clamped to their actual number of completed months (`1`–`12`).
+     - Compute `avgMonthlyGrossExpenses` = total non-trashed `expense` transactions in the window (normalized to `baseCurrency`, **excluding internal transfers** `myAccount` and `exchange`) divided by `monthsCount`.
+     - If the user has no completed-month history yet (first-month user) or `avgMonthlyGrossExpenses <= 0`: `survivalMonths = null`.
+     - If `total <= 0` and `avgMonthlyGrossExpenses > 0`: `survivalMonths = 0`.
+     - Otherwise: `survivalMonths = total / avgMonthlyGrossExpenses`.
    - No `isPerpetual` flag or work vs. non-work income classification is needed because this metric assumes 0 income.
 
 ### 4.2 `transactions` — Exclude Internal Transfers

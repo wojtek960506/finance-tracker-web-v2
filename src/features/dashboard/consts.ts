@@ -1,6 +1,15 @@
-import { Banknote, Bike, Car, ChartNoAxesColumn } from 'lucide-react';
+import {
+  Banknote,
+  Bike,
+  Car,
+  ChartNoAxesColumn,
+  Landmark,
+  ShieldCheck,
+} from 'lucide-react';
 
 export const DASHBOARD_ROUTES = {
+  netWorth: '/net-worth',
+  survival: '/financial-independence',
   transactions: '/transactions',
   investments: '/investments/portfolio',
   vehicles: '/vehicles',
@@ -8,6 +17,20 @@ export const DASHBOARD_ROUTES = {
 } as const;
 
 export const DOMAIN_CARD_CONFIG = {
+  netWorth: {
+    icon: Landmark,
+    colorClass: 'text-violet-500 dark:text-violet-400',
+    bgClass: 'bg-violet-500/10 dark:bg-violet-400/10',
+    borderHoverClass: 'hover:border-violet-500/50',
+    route: DASHBOARD_ROUTES.netWorth,
+  },
+  survival: {
+    icon: ShieldCheck,
+    colorClass: 'text-teal-500 dark:text-teal-400',
+    bgClass: 'bg-teal-500/10 dark:bg-teal-400/10',
+    borderHoverClass: 'hover:border-teal-500/50',
+    route: DASHBOARD_ROUTES.survival,
+  },
   transactions: {
     icon: Banknote,
     colorClass: 'text-emerald-500 dark:text-emerald-400',

@@ -15,7 +15,7 @@ export const DashboardPage = () => {
   if (isLoading) {
     return (
       <div
-        className="flex flex-1 flex-col items-center justify-center p-4"
+        className="flex flex-col items-center px-1 sm:px-2"
         data-testid="dashboard-loading-state"
       >
         <LoadingCard
@@ -30,7 +30,7 @@ export const DashboardPage = () => {
   if (error || !summary) {
     return (
       <div
-        className="flex flex-1 flex-col items-center justify-center p-4"
+        className="flex flex-col items-center px-1 sm:px-2"
         data-testid="dashboard-error-state"
       >
         <Card className="max-w-[35rem] items-center gap-3 p-6 text-center sm:p-8">

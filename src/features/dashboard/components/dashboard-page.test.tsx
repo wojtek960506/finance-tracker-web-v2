@@ -11,6 +11,12 @@ import { DashboardPage } from './dashboard-page';
 
 const mockSummary: DashboardSummaryResponseDTO = {
   baseCurrency: 'PLN',
+  netWorth: {
+    total: 142500.75,
+    liquidCash: 88300,
+    investments: 54200.75,
+    survivalMonths: 28.5,
+  },
   transactions: {
     totalItems: 142,
     totalExpenseAmount: 15840.5,

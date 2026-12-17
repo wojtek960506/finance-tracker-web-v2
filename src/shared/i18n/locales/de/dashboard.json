@@ -3,8 +3,28 @@
   "subtitle": "Überblick über Ihre Finanzen und alle Bereiche",
   "cards": {
     "net": "Nettobilanz",
+    "netWorth": {
+      "title": "Nettovermögen",
+      "total": "Gesamtvermögen",
+      "liquidCash": "liquide Mittel",
+      "investments": "Investitionen",
+      "action": "Zum Vermögen"
+    },
+    "survival": {
+      "title": "Überlebenshorizont (0 Einkommen)",
+      "basis": "Basierend auf den Ausgaben der letzten 12 Monate",
+      "noData": "Keine Daten aus vollen Monaten",
+      "action": "Zur finanziellen Unabhängigkeit",
+      "months_one": "{{count}} Monat",
+      "months_other": "{{count}} Monate",
+      "monthsUnit_one": "Monat",
+      "monthsUnit_other": "Monate",
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre"
+    },
     "transactions": {
       "title": "Transaktionen",
+      "netLabel": "Nettobilanz (ohne Überweisungen & Wechsel)",
       "spending": "Gesamtausgaben",
       "income": "Gesamteinnahmen",
       "count": "{{count}} Transaktionen",
