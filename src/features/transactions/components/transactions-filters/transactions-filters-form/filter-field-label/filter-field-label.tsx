@@ -6,6 +6,7 @@ import { ActiveFilterIndicator } from '../active-filter-indicator';
 type FilterFieldLabelProps = {
   title: ReactNode;
   children: ReactNode;
+  headerAction?: ReactNode;
   className?: string;
   titleClassName?: string;
   isActive?: boolean;
@@ -14,6 +15,7 @@ type FilterFieldLabelProps = {
 export const FilterFieldLabel = ({
   title,
   children,
+  headerAction,
   className,
   titleClassName = 'font-semibold',
   isActive = false,
@@ -25,11 +27,14 @@ export const FilterFieldLabel = ({
         className,
       )}
     >
-      <div className="flex items-center gap-1.5">
-        <span className={clsx(titleClassName, isActive && 'text-foreground font-bold')}>
-          {title}
-        </span>
-        {isActive && <ActiveFilterIndicator />}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className={clsx(titleClassName, isActive && 'text-foreground font-bold')}>
+            {title}
+          </span>
+          {isActive && <ActiveFilterIndicator />}
+        </div>
+        {headerAction}
       </div>
       {children}
     </div>

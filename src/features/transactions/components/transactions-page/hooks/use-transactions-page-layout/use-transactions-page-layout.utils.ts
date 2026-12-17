@@ -25,19 +25,30 @@ export const getOpenPanels = ({
   isTransactionsFiltersOpen,
   isTransactionsTotalsOpen,
 }: GetOpenPanelsArgs): TransactionsPagePanelsState => {
+  if (layoutMode === 'three-column') {
+    return {
+      visiblePanel: null,
+      isFiltersOpen: true,
+      isTotalsOpen: true,
+    };
+  }
+
+  if (layoutMode === 'two-column') {
+    const visiblePanel: Exclude<TransactionsPageVisiblePanel, null> =
+      isTransactionsFiltersOpen ? 'filters' : 'totals';
+
+    return {
+      visiblePanel,
+      isFiltersOpen: visiblePanel === 'filters',
+      isTotalsOpen: visiblePanel === 'totals',
+    };
+  }
+
   const visiblePanel: TransactionsPageVisiblePanel = isTransactionsFiltersOpen
     ? 'filters'
     : isTransactionsTotalsOpen
       ? 'totals'
       : null;
-
-  if (layoutMode === 'three-column') {
-    return {
-      visiblePanel,
-      isFiltersOpen: isTransactionsFiltersOpen,
-      isTotalsOpen: isTransactionsTotalsOpen,
-    };
-  }
 
   return {
     visiblePanel,
@@ -60,20 +71,18 @@ export const getNextPanelState = ({
   layoutMode,
   panel,
   visiblePanel,
-  isTransactionsFiltersOpen,
-  isTransactionsTotalsOpen,
 }: GetNextPanelStateArgs): TransactionsPageNextPanelState => {
   if (layoutMode === 'three-column') {
-    if (panel === 'filters') {
-      return {
-        isTransactionsFiltersOpen: !isTransactionsFiltersOpen,
-        isTransactionsTotalsOpen,
-      };
-    }
-
     return {
-      isTransactionsFiltersOpen,
-      isTransactionsTotalsOpen: !isTransactionsTotalsOpen,
+      isTransactionsFiltersOpen: true,
+      isTransactionsTotalsOpen: true,
+    };
+  }
+
+  if (layoutMode === 'two-column') {
+    return {
+      isTransactionsFiltersOpen: panel === 'filters',
+      isTransactionsTotalsOpen: panel === 'totals',
     };
   }
 

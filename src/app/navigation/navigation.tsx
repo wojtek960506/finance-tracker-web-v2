@@ -6,6 +6,7 @@ import {
   Car,
   ChartNoAxesColumn,
   Landmark,
+  LayoutDashboard,
   LogOut,
   PieChart,
   Settings,
@@ -68,6 +69,9 @@ export const Navigation = () => {
 
   return (
     <ul className="text-base sm:text-lg">
+      <li>
+        <NavigationItem to="/" title={t('home')} Icon={LayoutDashboard} end />
+      </li>
       <li>
         <NavigationItem to="/net-worth" title={t('netWorth')} Icon={PieChart} />
       </li>

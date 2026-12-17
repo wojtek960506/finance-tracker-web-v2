@@ -1,6 +1,10 @@
 import { lazy, type ReactNode } from 'react';
 import { matchPath, Navigate } from 'react-router-dom';
 
+const DashboardPage = lazy(() =>
+  import('@dashboard').then((m) => ({ default: m.DashboardPage })),
+);
+
 const Login = lazy(() => import('@auth/components').then((m) => ({ default: m.Login })));
 const CreateUser = lazy(() =>
   import('@auth/components').then((m) => ({ default: m.CreateUser })),
@@ -161,10 +165,6 @@ type AppRouteConfig = {
 
 export const PUBLIC_APP_ROUTES: AppRouteConfig[] = [
   {
-    path: '/',
-    element: <Navigate to="/login" replace />,
-  },
-  {
     path: '/login',
     element: <Login />,
     title: { namespace: 'common', key: 'title' },
@@ -182,6 +182,11 @@ export const PUBLIC_APP_ROUTES: AppRouteConfig[] = [
 ];
 
 export const PROTECTED_APP_ROUTES: AppRouteConfig[] = [
+  {
+    path: '/',
+    element: <DashboardPage />,
+    title: { namespace: 'common', key: 'title' },
+  },
   {
     path: '/net-worth',
     element: <NetWorthPage />,

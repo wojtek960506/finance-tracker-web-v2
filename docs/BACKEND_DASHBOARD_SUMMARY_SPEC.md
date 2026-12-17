@@ -69,12 +69,14 @@ export interface DashboardSummaryResponse {
     totalItems: number;
     totalExpenseAmount: number;
     totalIncomeAmount: number;
+    netAmount: number; // totalIncomeAmount - totalExpenseAmount
     byCurrency?: Record<
       string,
       {
         totalItems: number;
         totalExpenseAmount: number;
         totalIncomeAmount: number;
+        netAmount: number;
       }
     >;
   };
@@ -86,6 +88,7 @@ export interface DashboardSummaryResponse {
     totalPnL: number;
     roiPercentage: number;
     instrumentsCount: number;
+    netAmount: number; // equals totalPnL
   };
 
   // 3. Vehicles domain summary
@@ -95,6 +98,7 @@ export interface DashboardSummaryResponse {
     totalFuelSpentPln: number;
     totalMaintenanceSpentPln: number;
     totalEquipmentSpentPln: number;
+    netAmount: number; // -totalSpentPln
   };
 
   // 4. Sports domain summary
@@ -102,6 +106,7 @@ export interface DashboardSummaryResponse {
     totalCostPln: number;
     totalEntries: number;
     categoriesCount: number;
+    netAmount: number; // -totalCostPln
   };
 
   // 5. Recent transactions list (max recentLimit, default 10)

@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Card } from '@shared/ui';
 import type { TransactionFilters } from '@transactions/api';
+import { ActiveFiltersCountBadge } from '@transactions/components/shared';
+import { countActiveTransactionFilters } from '@transactions/utils';
 
 import {
   getTransactionFiltersFormDefaults,
@@ -28,6 +30,7 @@ export const TransactionsFiltersPanel = ({
   onApply,
 }: TransactionsFiltersPanelProps) => {
   const { t } = useTranslation('transactions');
+  const activeFiltersCount = countActiveTransactionFilters(appliedFilters);
 
   const form = useForm<TransactionFiltersFormValues>({
     resolver: zodResolver(transactionFiltersFormSchema),
@@ -56,7 +59,10 @@ export const TransactionsFiltersPanel = ({
       )}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold sm:text-xl">{t('filters')}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold sm:text-xl">{t('filters')}</h2>
+          <ActiveFiltersCountBadge count={activeFiltersCount} />
+        </div>
         <p className="text-sm text-text-muted">{t('filtersDescription')}</p>
       </div>
 

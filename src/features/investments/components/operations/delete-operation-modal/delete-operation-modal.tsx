@@ -37,6 +37,11 @@ export const DeleteOperationModal = ({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['operations'] });
       void queryClient.invalidateQueries({ queryKey: ['instruments'] });
+      if (operation?.instrumentId) {
+        void queryClient.invalidateQueries({
+          queryKey: ['instrument', operation.instrumentId],
+        });
+      }
       void queryClient.invalidateQueries({ queryKey: ['investments-summary'] });
       pushToast({
         variant: 'success',

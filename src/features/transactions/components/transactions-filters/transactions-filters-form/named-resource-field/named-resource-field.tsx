@@ -21,7 +21,6 @@ import { TRANSACTION_FILTER_RESOURCE_FIELD_NAMES } from '../utils';
 
 import type { MultiSelectGroup } from '@/components/ui/multi-select';
 import { MultiSelect } from '@/components/ui/multi-select';
-import { FORM_BUTTON_CLASS_NAME } from '@/features/transactions/components/transaction-forms';
 
 const mapNamedResourceToOption = (
   resource: INamedResource,
@@ -163,13 +162,15 @@ export const NamedResourceFilterField = ({
     return [...favoritesGroup, ...othersGroup];
   }, [favoriteResources, kind, otherResources, tNamedResources]);
 
-  const includeButtonLabel = t('includeMany');
-  const excludeButtonLabel = t('excludeMany');
+  const includeButtonLabel = t('include');
+  const excludeButtonLabel = t('exclude');
   const includePlaceholderKey = `include${resourceKindSuffix}Placeholder`;
   const excludePlaceholderKey = `exclude${resourceKindSuffix}Placeholder`;
   const clearIncludedKey = `clearIncluded${resourceKindSuffix}`;
   const clearExcludedKey = `clearExcluded${resourceKindSuffix}`;
   const noResultsKey = `no${resourceKindSuffix}Found`;
+  const modeButtonClassName =
+    'h-7 rounded-lg px-2.5 text-xs font-medium sm:h-8 sm:text-sm';
 
   return (
     <FilterFieldLabel
@@ -179,40 +180,33 @@ export const NamedResourceFilterField = ({
         'gap-2 rounded-2xl border bg-bg/60 p-3',
         isActive ? 'border-bt-primary/60 ring-1 ring-bt-primary/30' : 'border-fg/15',
       )}
+      headerAction={
+        <Controller
+          control={form.control}
+          name={fieldNames.mode}
+          render={({ field }) => (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                type="button"
+                variant={field.value === 'include' ? 'secondary' : 'outline'}
+                className={modeButtonClassName}
+                onClick={() => field.onChange('include')}
+              >
+                {includeButtonLabel}
+              </Button>
+              <Button
+                type="button"
+                variant={field.value === 'exclude' ? 'warning' : 'outline'}
+                className={modeButtonClassName}
+                onClick={() => field.onChange('exclude')}
+              >
+                {excludeButtonLabel}
+              </Button>
+            </div>
+          )}
+        />
+      }
     >
-      <Controller
-        control={form.control}
-        name={fieldNames.mode}
-        render={({ field }) => (
-          <div
-            className={clsx(
-              'min-w-0 gap-2',
-              '2xl:grid 2xl:grid-cols-2',
-              'lg:flex lg:flex-col',
-              'sm:grid sm:grid-cols-2',
-              'flex flex-col',
-            )}
-          >
-            <Button
-              type="button"
-              variant={field.value === 'include' ? 'secondary' : 'outline'}
-              className={clsx('w-full min-w-0', FORM_BUTTON_CLASS_NAME)}
-              onClick={() => field.onChange('include')}
-            >
-              {includeButtonLabel}
-            </Button>
-            <Button
-              type="button"
-              variant={field.value === 'exclude' ? 'warning' : 'outline'}
-              className={clsx('w-full min-w-0', FORM_BUTTON_CLASS_NAME)}
-              onClick={() => field.onChange('exclude')}
-            >
-              {excludeButtonLabel}
-            </Button>
-          </div>
-        )}
-      />
-
       <Controller
         control={form.control}
         name={filterMode === 'include' ? fieldNames.include : fieldNames.exclude}

@@ -1,0 +1,76 @@
+{
+  "title": "Главная панель",
+  "subtitle": "Обзор ваших финансов и ключевых разделов",
+  "cards": {
+    "net": "Чистый итог",
+    "netWorth": {
+      "title": "Стоимость активов",
+      "total": "Общий капитал",
+      "liquidCash": "ликвидные средства",
+      "investments": "Инвестиции",
+      "action": "Перейти к капиталу"
+    },
+    "survival": {
+      "title": "Запас прочности (0 дохода)",
+      "basis": "На основе расходов за последние 12 месяцев",
+      "noData": "Нет данных за полные месяцы",
+      "action": "Перейти к финансовой независимости",
+      "months_one": "{{count}} месяц",
+      "months_few": "{{count}} месяца",
+      "months_many": "{{count}} месяцев",
+      "months_other": "{{count}} месяца",
+      "monthsUnit_one": "месяц",
+      "monthsUnit_few": "месяца",
+      "monthsUnit_many": "месяцев",
+      "monthsUnit_other": "месяца",
+      "years_one": "{{count}} год",
+      "years_few": "{{count}} года",
+      "years_many": "{{count}} лет",
+      "years_other": "{{count}} года"
+    },
+    "transactions": {
+      "title": "Транзакции",
+      "netLabel": "Чистый итог (без переводов и обменов)",
+      "spending": "Общие расходы",
+      "income": "Общие доходы",
+      "count": "{{count}} транзакций",
+      "count_one": "{{count}} транзакция",
+      "action": "Перейти к транзакциям"
+    },
+    "investments": {
+      "title": "Инвестиции",
+      "valuation": "Оценка портфеля",
+      "profit": "Прибыль / убыток",
+      "count": "{{count}} инструментов",
+      "count_one": "{{count}} инструмент",
+      "action": "Перейти к инвестициям"
+    },
+    "vehicles": {
+      "title": "Транспорт",
+      "spending": "Расходы на транспорт",
+      "count": "{{count}} средств",
+      "count_one": "{{count}} средство",
+      "action": "Перейти к транспорту"
+    },
+    "sports": {
+      "title": "Спорт",
+      "spending": "Расходы на спорт",
+      "count": "{{count}} записей",
+      "count_one": "{{count}} запись",
+      "action": "Перейти к спорту"
+    }
+  },
+  "recentTransactions": {
+    "title": "Последние транзакции",
+    "subtitle": "Последние {{count}} записанных транзакций",
+    "showMore": "Показать все",
+    "emptyTitle": "Транзакции не найдены",
+    "emptyDescription": "Добавьте первую транзакцию, чтобы увидеть её здесь.",
+    "addTransaction": "Новая транзакция"
+  },
+  "loadingTitle": "Загрузка панели...",
+  "loadingDescription": "Объединение сводной финансовой статистики.",
+  "errorTitle": "Не удалось загрузить данные",
+  "errorDescription": "Произошла ошибка при получении сводных показателей.",
+  "retry": "Повторить попытку"
+}

@@ -6,8 +6,8 @@ import { ShowFiltersButton } from './show-filters-button';
 import { ShowTotalsButton } from './show-totals-button';
 
 export const TransactionsPageMainButtons = () => {
-  const { hasNoTransactions } = useTransactionsPageContext();
-  const { filters } = useTransactionsPageContext();
+  const { hasNoTransactions, isLargeSidebarLayout, filters } =
+    useTransactionsPageContext();
 
   if (hasNoTransactions) return null;
 
@@ -15,8 +15,8 @@ export const TransactionsPageMainButtons = () => {
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3">
       <NewTransactionButton />
       <ExportTransactionsButton filters={filters} />
-      <ShowTotalsButton />
-      <ShowFiltersButton />
+      {!isLargeSidebarLayout && <ShowTotalsButton />}
+      {!isLargeSidebarLayout && <ShowFiltersButton />}
     </div>
   );
 };

@@ -1,0 +1,76 @@
+{
+  "title": "Pulpit główny",
+  "subtitle": "Przegląd finansów i aktywności we wszystkich modułach",
+  "cards": {
+    "net": "Bilans netto",
+    "netWorth": {
+      "title": "Wartość majątku",
+      "total": "Łączny majątek",
+      "liquidCash": "płynna gotówka",
+      "investments": "Inwestycje",
+      "action": "Przejdź do majątku"
+    },
+    "survival": {
+      "title": "Czas przetrwania (0 dochodu)",
+      "basis": "Na bazie wydatków z ostatnich 12 miesięcy",
+      "noData": "Brak danych z pełnych miesięcy",
+      "action": "Przejdź do niezależności finansowej",
+      "months_one": "{{count}} miesiąc",
+      "months_few": "{{count}} miesiące",
+      "months_many": "{{count}} miesięcy",
+      "months_other": "{{count}} miesiąca",
+      "monthsUnit_one": "miesiąc",
+      "monthsUnit_few": "miesiące",
+      "monthsUnit_many": "miesięcy",
+      "monthsUnit_other": "miesiąca",
+      "years_one": "{{count}} rok",
+      "years_few": "{{count}} lata",
+      "years_many": "{{count}} lat",
+      "years_other": "{{count}} roku"
+    },
+    "transactions": {
+      "title": "Transakcje",
+      "netLabel": "Bilans netto (bez przelewów i wymian)",
+      "spending": "Suma wydatków",
+      "income": "Suma przychodów",
+      "count": "{{count}} transakcji",
+      "count_one": "{{count}} transakcja",
+      "action": "Przejdź do transakcji"
+    },
+    "investments": {
+      "title": "Inwestycje",
+      "valuation": "Wycena portfela",
+      "profit": "Wynik (P&L)",
+      "count": "{{count}} instrumentów",
+      "count_one": "{{count}} instrument",
+      "action": "Przejdź do inwestycji"
+    },
+    "vehicles": {
+      "title": "Pojazdy",
+      "spending": "Wydatki na flotę",
+      "count": "{{count}} pojazdów",
+      "count_one": "{{count}} pojazd",
+      "action": "Przejdź do pojazdów"
+    },
+    "sports": {
+      "title": "Sport",
+      "spending": "Wydatki sportowe",
+      "count": "{{count}} aktywności",
+      "count_one": "{{count}} aktywność",
+      "action": "Przejdź do sportu"
+    }
+  },
+  "recentTransactions": {
+    "title": "Ostatnie transakcje",
+    "subtitle": "Ostatnie {{count}} zarejestrowanych transakcji",
+    "showMore": "Pokaż więcej",
+    "emptyTitle": "Brak transakcji",
+    "emptyDescription": "Dodaj pierwszą transakcję, aby zobaczyć ją w tym miejscu.",
+    "addTransaction": "Nowa transakcja"
+  },
+  "loadingTitle": "Ładowanie pulpitu...",
+  "loadingDescription": "Pobieranie podsumowań domen i ostatnich transakcji.",
+  "errorTitle": "Nie udało się załadować pulpitu",
+  "errorDescription": "Wystąpił błąd podczas pobierania podsumowania danych.",
+  "retry": "Spróbuj ponownie"
+}

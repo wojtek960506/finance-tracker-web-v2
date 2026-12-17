@@ -5152,15 +5152,23 @@ export interface components {
         TestTransactionsCreateResponseInput: {
             insertedCount: number;
         };
+        DashboardNetWorthSummaryInput: {
+            total: number;
+            liquidCash: number;
+            investments: number;
+            survivalMonths: number | null;
+        };
         DashboardTransactionCurrencyItemInput: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
         };
         DashboardTransactionsSummaryInput: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
             byCurrency?: {
                 [key: string]: components["schemas"]["DashboardTransactionCurrencyItemInput"];
             };
@@ -5171,6 +5179,7 @@ export interface components {
             totalPnL: number;
             roiPercentage: number;
             instrumentsCount: number;
+            netAmount: number;
         };
         DashboardVehiclesSummaryInput: {
             totalVehicles: number;
@@ -5178,15 +5187,18 @@ export interface components {
             totalFuelSpentPln: number;
             totalMaintenanceSpentPln: number;
             totalEquipmentSpentPln: number;
+            netAmount: number;
         };
         DashboardSportsSummaryInput: {
             totalCostPln: number;
             totalEntries: number;
             categoriesCount: number;
+            netAmount: number;
         };
         DashboardSummaryResponseInput: {
             /** @enum {string} */
             baseCurrency: "USD" | "EUR" | "PLN" | "GBP" | "JPY" | "CHF" | "CAD" | "AUD" | "NZD" | "SEK" | "NOK" | "DKK" | "CZK" | "HUF" | "RON" | "BGN" | "TRY" | "UAH" | "INR" | "CNY" | "HKD" | "SGD" | "ZAR" | "BRL" | "MXN" | "ARS" | "CLP" | "COP" | "KRW" | "IDR" | "MYR" | "THB" | "AED" | "SAR" | "ILS" | "EGP";
+            netWorth: components["schemas"]["DashboardNetWorthSummaryInput"];
             transactions: components["schemas"]["DashboardTransactionsSummaryInput"];
             investments: components["schemas"]["DashboardInvestmentsSummaryInput"];
             vehicles: components["schemas"]["DashboardVehiclesSummaryInput"];
@@ -6556,15 +6568,23 @@ export interface components {
         TestTransactionsCreateResponse: {
             insertedCount: number;
         };
+        DashboardNetWorthSummary: {
+            total: number;
+            liquidCash: number;
+            investments: number;
+            survivalMonths: number | null;
+        };
         DashboardTransactionCurrencyItem: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
         };
         DashboardTransactionsSummary: {
             totalItems: number;
             totalExpenseAmount: number;
             totalIncomeAmount: number;
+            netAmount: number;
             byCurrency?: {
                 [key: string]: components["schemas"]["DashboardTransactionCurrencyItem"];
             };
@@ -6575,6 +6595,7 @@ export interface components {
             totalPnL: number;
             roiPercentage: number;
             instrumentsCount: number;
+            netAmount: number;
         };
         DashboardVehiclesSummary: {
             totalVehicles: number;
@@ -6582,15 +6603,18 @@ export interface components {
             totalFuelSpentPln: number;
             totalMaintenanceSpentPln: number;
             totalEquipmentSpentPln: number;
+            netAmount: number;
         };
         DashboardSportsSummary: {
             totalCostPln: number;
             totalEntries: number;
             categoriesCount: number;
+            netAmount: number;
         };
         DashboardSummaryResponse: {
             /** @enum {string} */
             baseCurrency: "USD" | "EUR" | "PLN" | "GBP" | "JPY" | "CHF" | "CAD" | "AUD" | "NZD" | "SEK" | "NOK" | "DKK" | "CZK" | "HUF" | "RON" | "BGN" | "TRY" | "UAH" | "INR" | "CNY" | "HKD" | "SGD" | "ZAR" | "BRL" | "MXN" | "ARS" | "CLP" | "COP" | "KRW" | "IDR" | "MYR" | "THB" | "AED" | "SAR" | "ILS" | "EGP";
+            netWorth: components["schemas"]["DashboardNetWorthSummary"];
             transactions: components["schemas"]["DashboardTransactionsSummary"];
             investments: components["schemas"]["DashboardInvestmentsSummary"];
             vehicles: components["schemas"]["DashboardVehiclesSummary"];

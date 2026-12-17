@@ -36,9 +36,19 @@ export const EditOperationModal = ({
       if (!operation) return;
       return await updateOperation(operation.id, payload);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ['operations'] });
       void queryClient.invalidateQueries({ queryKey: ['instruments'] });
+      if (variables.instrumentId) {
+        void queryClient.invalidateQueries({
+          queryKey: ['instrument', variables.instrumentId],
+        });
+      }
+      if (operation?.instrumentId && operation.instrumentId !== variables.instrumentId) {
+        void queryClient.invalidateQueries({
+          queryKey: ['instrument', operation.instrumentId],
+        });
+      }
       void queryClient.invalidateQueries({ queryKey: ['investments-summary'] });
       pushToast({
         variant: 'success',

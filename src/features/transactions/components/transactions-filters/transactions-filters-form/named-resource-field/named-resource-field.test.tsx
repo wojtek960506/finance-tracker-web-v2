@@ -41,7 +41,15 @@ vi.mock('@shared/ui', () => ({
 }));
 
 vi.mock('../filter-field-label', () => ({
-  FilterFieldLabel: ({ children }: PropsWithChildren) => <div>{children}</div>,
+  FilterFieldLabel: ({
+    children,
+    headerAction,
+  }: PropsWithChildren<{ headerAction?: ReactNode }>) => (
+    <div>
+      {headerAction}
+      {children}
+    </div>
+  ),
 }));
 
 vi.mock('@/components/ui/multi-select', () => ({
@@ -100,5 +108,14 @@ describe('NamedResourceFilterField', () => {
     expect(
       mocks.multiSelectProps?.groups[1].options.map((option) => option.label),
     ).toEqual(['Beta', 'Travel']);
+  });
+
+  it('renders include and exclude mode buttons in headerAction', () => {
+    mocks.getNamedResources.mockReturnValue([]);
+
+    render(<NamedResourceFilterField kind="categories" includeSystem />);
+
+    expect(screen.getByRole('button', { name: 'include' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'exclude' })).toBeInTheDocument();
   });
 });

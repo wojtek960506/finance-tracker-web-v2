@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -45,6 +46,7 @@ const mockSnapshot: api.InvestmentOperation = {
 
 describe('EditOperationModal', () => {
   it('renders operation form with existing values and submits updates', async () => {
+    const invalidateQueriesSpy = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
     const onClose = vi.fn();
 
     renderWithProviders(
@@ -68,6 +70,9 @@ describe('EditOperationModal', () => {
         currency: 'USD',
         date: '2026-02-01',
         note: 'Initial snapshot',
+      });
+      expect(invalidateQueriesSpy).toHaveBeenCalledWith({
+        queryKey: ['instrument', 'inst-1'],
       });
       expect(onClose).toHaveBeenCalled();
     });

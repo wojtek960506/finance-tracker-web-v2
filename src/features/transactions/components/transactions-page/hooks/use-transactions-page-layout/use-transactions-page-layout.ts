@@ -42,8 +42,6 @@ export const useTransactionsPageLayout = () => {
       layoutMode,
       panel,
       visiblePanel: panels.visiblePanel,
-      isTransactionsFiltersOpen,
-      isTransactionsTotalsOpen,
     });
 
     setIsTransactionsFiltersOpen(nextState.isTransactionsFiltersOpen);
@@ -54,8 +52,7 @@ export const useTransactionsPageLayout = () => {
   const handleToggleTotals = () => togglePanel('totals');
 
   const handleFiltersApplied = () => {
-    if (layoutMode === 'three-column') {
-      setIsTransactionsFiltersOpen(false);
+    if (layoutMode !== 'single-column') {
       return;
     }
 

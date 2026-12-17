@@ -1,0 +1,70 @@
+{
+  "title": "Übersicht",
+  "subtitle": "Überblick über Ihre Finanzen und alle Bereiche",
+  "cards": {
+    "net": "Nettobilanz",
+    "netWorth": {
+      "title": "Nettovermögen",
+      "total": "Gesamtvermögen",
+      "liquidCash": "liquide Mittel",
+      "investments": "Investitionen",
+      "action": "Zum Vermögen"
+    },
+    "survival": {
+      "title": "Überlebenshorizont (0 Einkommen)",
+      "basis": "Basierend auf den Ausgaben der letzten 12 Monate",
+      "noData": "Keine Daten aus vollen Monaten",
+      "action": "Zur finanziellen Unabhängigkeit",
+      "months_one": "{{count}} Monat",
+      "months_other": "{{count}} Monate",
+      "monthsUnit_one": "Monat",
+      "monthsUnit_other": "Monate",
+      "years_one": "{{count}} Jahr",
+      "years_other": "{{count}} Jahre"
+    },
+    "transactions": {
+      "title": "Transaktionen",
+      "netLabel": "Nettobilanz (ohne Überweisungen & Wechsel)",
+      "spending": "Gesamtausgaben",
+      "income": "Gesamteinnahmen",
+      "count": "{{count}} Transaktionen",
+      "count_one": "{{count}} Transaktion",
+      "action": "Zu den Transaktionen"
+    },
+    "investments": {
+      "title": "Investitionen",
+      "valuation": "Portfoliowert",
+      "profit": "Gesamtertrag (P&L)",
+      "count": "{{count}} Instrumente",
+      "count_one": "{{count}} Instrument",
+      "action": "Zu den Investitionen"
+    },
+    "vehicles": {
+      "title": "Fahrzeuge",
+      "spending": "Flottenausgaben",
+      "count": "{{count}} Fahrzeuge",
+      "count_one": "{{count}} Fahrzeug",
+      "action": "Zu den Fahrzeugen"
+    },
+    "sports": {
+      "title": "Sport",
+      "spending": "Sportausgaben",
+      "count": "{{count}} Aktivitäten",
+      "count_one": "{{count}} Aktivität",
+      "action": "Zum Sportbereich"
+    }
+  },
+  "recentTransactions": {
+    "title": "Letzte Transaktionen",
+    "subtitle": "Die letzten {{count}} erfassten Transaktionen",
+    "showMore": "Alle anzeigen",
+    "emptyTitle": "Keine Transaktionen gefunden",
+    "emptyDescription": "Erfassen Sie Ihre erste Transaktion, um sie hier zu sehen.",
+    "addTransaction": "Neue Transaktion"
+  },
+  "loadingTitle": "Übersicht wird geladen...",
+  "loadingDescription": "Ihre Finanz- und Bereichsdaten werden zusammengeführt.",
+  "errorTitle": "Übersicht konnte nicht geladen werden",
+  "errorDescription": "Beim Abrufen der Übersichtswerte ist ein Fehler aufgetreten.",
+  "retry": "Erneut versuchen"
+}
