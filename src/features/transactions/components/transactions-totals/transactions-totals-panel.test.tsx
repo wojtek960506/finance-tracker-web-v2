@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,12 +92,27 @@ describe('TransactionsTotalsPanel', () => {
 
     renderPanel();
 
-    const netto = await screen.findByText('+241.51 PLN');
-    expect(netto).toHaveClass('text-bt-primary');
+    const nettoElements = await screen.findAllByText('+241.51 PLN');
+    expect(nettoElements).toHaveLength(2);
+    nettoElements.forEach((el) => expect(el).toHaveClass('text-bt-primary'));
 
     const note = screen.getByText('normalizedTotalsEstimationNote');
     expect(note).toBeInTheDocument();
     expect(note).toHaveAttribute('title', 'normalizedTotalsEstimationTooltip');
+
+    const infoButton = screen.getByRole('button', {
+      name: 'normalizedTotalsEstimationNote',
+    });
+    expect(infoButton).toContainElement(nettoElements[0]);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    fireEvent.click(nettoElements[0]);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'normalizedTotalsEstimationTooltip',
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('renders negative netto normalized total when only expense is defined', async () => {
@@ -113,8 +128,9 @@ describe('TransactionsTotalsPanel', () => {
 
     renderPanel();
 
-    const netto = await screen.findByText('-95.50 EUR');
-    expect(netto).toHaveClass('text-destructive');
+    const nettoElements = await screen.findAllByText('-95.50 EUR');
+    expect(nettoElements).toHaveLength(2);
+    nettoElements.forEach((el) => expect(el).toHaveClass('text-destructive'));
     expect(screen.getByText('normalizedTotalsEstimationNote')).toBeInTheDocument();
   });
 

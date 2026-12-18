@@ -8,8 +8,8 @@ import { getTransactionTotals } from '@transactions/api';
 import { Card, LoadingState } from '@ui';
 
 import { CurrenciesTotals } from './currencies-totals';
-import { NormalizedTotalsSummary } from './normalized-totals-summary';
 import { OverallTotals } from './overall-totals';
+import { TotalsPanelHeader } from './totals-panel-header';
 
 type TransactionsTotalsPanelProps = {
   filters: TransactionFilters;
@@ -31,13 +31,7 @@ export const TransactionsTotalsPanel = ({ filters }: TransactionsTotalsPanelProp
         'rounded-3xl border-fg/20 bg-modal-bg/95',
       )}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="text-lg font-semibold sm:text-xl">{t('totals')}</h2>
-          <p className="text-sm text-text-muted">{t('totalsDescription')}</p>
-        </div>
-        {data?.overall && <NormalizedTotalsSummary overall={data.overall} />}
-      </div>
+      <TotalsPanelHeader overall={data?.overall} />
 
       {isLoading && (
         <LoadingState
