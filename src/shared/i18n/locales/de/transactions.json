@@ -256,5 +256,7 @@
   "expenseCurrencyRequired": "Ausgabewährung ist erforderlich.",
   "incomeCurrencyRequired": "Empfangswährung ist erforderlich.",
   "exchangeCurrenciesMustDiffer": "Ausgabe- und Empfangswährung müssen unterschiedlich sein.",
-  "instrumentRequired": "Instrument ist erforderlich."
+  "instrumentRequired": "Instrument ist erforderlich.",
+  "normalizedTotalsEstimationNote": "~ Geschätzt mit aktuellen Wechselkursen",
+  "normalizedTotalsEstimationTooltip": "Berechnet mit aktuellen Wechselkursen, nicht mit historischen Kursen vom Datum der jeweiligen Transaktion."
 }

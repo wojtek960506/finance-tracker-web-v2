@@ -62,4 +62,24 @@ describe('getTransactionTotals', () => {
 
     expect(getMock).toHaveBeenCalledWith(`/transactions/totals?${query}`);
   });
+
+  it('appends normalized baseCurrency when provided', async () => {
+    const getMock = vi.mocked(api.get);
+    getMock.mockResolvedValueOnce({
+      data: {
+        overall: {
+          totalItems: 0,
+          expense: { totalItems: 0 },
+          income: { totalItems: 0 },
+        },
+        byCurrency: {},
+      },
+    });
+
+    await getTransactionTotals({ currency: 'EUR' }, ' pln ');
+
+    expect(getMock).toHaveBeenCalledWith(
+      '/transactions/totals?currency=EUR&baseCurrency=PLN',
+    );
+  });
 });

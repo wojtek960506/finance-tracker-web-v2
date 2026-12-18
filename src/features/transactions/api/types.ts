@@ -69,14 +69,42 @@ export type TransactionsResponse =
 export type TrashedTransactionsResponse =
   paths['/api/transactions/trash']['get']['responses'][200]['content']['application/json'];
 
-export type TransactionTotalsResponse =
+type RawTransactionTotalsResponse =
   paths['/api/transactions/totals']['get']['responses'][200]['content']['application/json'];
 
-export type TransactionTotalsByCurrency = TransactionTotalsResponse['byCurrency'][string];
+export type TransactionTotalsDetails =
+  RawTransactionTotalsResponse['byCurrency'][string]['expense'] & {
+    normalizedTotalAmount?: number;
+  };
 
-export type TransactionTotalsDetails = TransactionTotalsByCurrency['expense'];
+export type TransactionTotalsByCurrency = Omit<
+  RawTransactionTotalsResponse['byCurrency'][string],
+  'expense' | 'income'
+> & {
+  expense: TransactionTotalsDetails;
+  income: TransactionTotalsDetails;
+};
 
-export type TransactionTotalsOverall = TransactionTotalsResponse['overall'];
+export type TransactionTotalsOverall = Omit<
+  RawTransactionTotalsResponse['overall'],
+  'expense' | 'income'
+> & {
+  normalizedBaseCurrency?: string;
+  expense: RawTransactionTotalsResponse['overall']['expense'] & {
+    normalizedTotalAmount?: number;
+  };
+  income: RawTransactionTotalsResponse['overall']['income'] & {
+    normalizedTotalAmount?: number;
+  };
+};
+
+export type TransactionTotalsResponse = Omit<
+  RawTransactionTotalsResponse,
+  'overall' | 'byCurrency'
+> & {
+  overall: TransactionTotalsOverall;
+  byCurrency: Record<string, TransactionTotalsByCurrency>;
+};
 
 export type TransactionAccountStatisticsResponse =
   paths['/api/transactions/statistics/accounts']['get']['responses'][200]['content']['application/json'];
