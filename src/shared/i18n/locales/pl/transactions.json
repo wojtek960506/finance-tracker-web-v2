@@ -262,5 +262,7 @@
   "expenseCurrencyRequired": "Waluta wydana jest wymagana.",
   "incomeCurrencyRequired": "Waluta otrzymana jest wymagana.",
   "exchangeCurrenciesMustDiffer": "Waluta wydana i otrzymana muszą być różne.",
-  "instrumentRequired": "Instrument jest wymagany."
+  "instrumentRequired": "Instrument jest wymagany.",
+  "normalizedTotalsEstimationNote": "~ Szacowano na podstawie aktualnych kursów walut",
+  "normalizedTotalsEstimationTooltip": "Obliczono na podstawie aktualnych kursów walut, a nie historycznych kursów z daty każdej transakcji."
 }

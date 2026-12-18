@@ -1580,7 +1580,7 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: {
+                query: {
                     categoryIds?: string;
                     paymentMethodIds?: string;
                     accountIds?: string;
@@ -1593,6 +1593,7 @@ export interface paths {
                     maxAmount?: number;
                     transactionType?: "expense" | "income";
                     currency?: "USD" | "EUR" | "PLN" | "GBP" | "JPY" | "CHF" | "CAD" | "AUD" | "NZD" | "SEK" | "NOK" | "DKK" | "CZK" | "HUF" | "RON" | "BGN" | "TRY" | "UAH" | "INR" | "CNY" | "HKD" | "SGD" | "ZAR" | "BRL" | "MXN" | "ARS" | "CLP" | "COP" | "KRW" | "IDR" | "MYR" | "THB" | "AED" | "SAR" | "ILS" | "EGP";
+                    baseCurrency: string;
                 };
                 header?: never;
                 path?: never;
@@ -1616,6 +1617,7 @@ export interface paths {
                                         averageAmount: number;
                                         maxAmount: number;
                                         minAmount: number;
+                                        normalizedTotalAmount?: number;
                                     };
                                     income: {
                                         totalAmount: number;
@@ -1623,6 +1625,7 @@ export interface paths {
                                         averageAmount: number;
                                         maxAmount: number;
                                         minAmount: number;
+                                        normalizedTotalAmount?: number;
                                     };
                                 };
                             };
@@ -1630,10 +1633,13 @@ export interface paths {
                                 totalItems: number;
                                 expense: {
                                     totalItems: number;
+                                    normalizedTotalAmount?: number;
                                 };
                                 income: {
                                     totalItems: number;
+                                    normalizedTotalAmount?: number;
                                 };
+                                normalizedBaseCurrency?: string;
                             };
                         };
                     };

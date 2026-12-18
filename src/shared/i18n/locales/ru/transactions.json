@@ -262,5 +262,7 @@
   "expenseCurrencyRequired": "Списываемая валюта обязательна.",
   "incomeCurrencyRequired": "Получаемая валюта обязательна.",
   "exchangeCurrenciesMustDiffer": "Списываемая и получаемая валюты должны отличаться.",
-  "instrumentRequired": "Инструмент обязателен."
+  "instrumentRequired": "Инструмент обязателен.",
+  "normalizedTotalsEstimationNote": "~ Оценено по текущим обменным курсам",
+  "normalizedTotalsEstimationTooltip": "Рассчитано по текущим обменным курсам, а не по историческим курсам на дату каждой транзакции."
 }

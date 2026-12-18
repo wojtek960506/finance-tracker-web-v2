@@ -163,6 +163,8 @@
   "filtersDescription": "Adjust filters and apply them when you are ready.",
   "totals": "Totals",
   "totalsDescription": "Review transaction counts and currency totals for the current filters.",
+  "normalizedTotalsEstimationNote": "~ Estimated using latest exchange rates",
+  "normalizedTotalsEstimationTooltip": "Calculated using latest exchange rates, not historical rates from each transaction's date.",
   "showTotals": "Show totals",
   "hideTotals": "Hide totals",
   "showFilters": "Show filters",
