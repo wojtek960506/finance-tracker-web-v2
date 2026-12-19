@@ -48,6 +48,12 @@ export type CreateBulkTransactionsDTO = {
 
 export type Transaction = components['schemas']['TransactionResponse'];
 
+export type TransactionDescriptionSuggestion = {
+  description: string;
+  categoryId?: string | null;
+  transactionType?: TransactionType | null;
+};
+
 export type TransactionInvestment =
   components['schemas']['TransactionInvestmentResponse'];
 

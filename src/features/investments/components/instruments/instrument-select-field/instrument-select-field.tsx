@@ -28,6 +28,8 @@ type InstrumentSelectFieldProps = {
   disabled?: boolean;
   onAddNewInstrument?: () => void;
   addNewPlacement?: 'side' | 'menu';
+  options?: InvestmentInstrument[];
+  isLoading?: boolean;
 };
 
 export const InstrumentSelectField = ({
@@ -40,16 +42,22 @@ export const InstrumentSelectField = ({
   disabled = false,
   onAddNewInstrument,
   addNewPlacement = 'side',
+  options,
+  isLoading: isLoadingProp,
 }: InstrumentSelectFieldProps) => {
   const { t } = useTranslation('investments');
   const [open, setOpen] = useState(false);
+  const hasPreloadedOptions = options !== undefined;
 
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading: isQueryLoading } = useQuery({
     queryKey: ['instruments'],
     queryFn: async () => await getInstruments(),
+    enabled: !hasPreloadedOptions,
   });
 
-  const selectedInstrument = data.find((inst) => inst.id === value) ?? null;
+  const items = options ?? data;
+  const isLoading = isLoadingProp ?? (hasPreloadedOptions ? false : isQueryLoading);
+  const selectedInstrument = items.find((inst) => inst.id === value) ?? null;
 
   const formatInstrumentLabel = (inst: InvestmentInstrument) =>
     `${inst.name} ${inst.kind}`;
@@ -60,7 +68,7 @@ export const InstrumentSelectField = ({
     <div className="flex w-full items-center gap-2" data-testid="instrument-select-field">
       <div className="flex-1">
         <Combobox<InvestmentInstrument>
-          items={data}
+          items={items}
           value={selectedInstrument}
           disabled={isFieldDisabled}
           open={open}

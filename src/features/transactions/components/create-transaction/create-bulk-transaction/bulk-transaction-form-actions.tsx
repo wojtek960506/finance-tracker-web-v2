@@ -9,6 +9,7 @@ type BulkTransactionFormActionsProps = {
   onDuplicateLastRow: () => void;
   onCancel: () => void;
   isPending: boolean;
+  isRowAdditionDisabled: boolean;
   isSubmitDisabled: boolean;
   cancelButtonRef: RefObject<HTMLButtonElement | null>;
 };
@@ -18,6 +19,7 @@ export const BulkTransactionFormActions = ({
   onDuplicateLastRow,
   onCancel,
   isPending,
+  isRowAdditionDisabled,
   isSubmitDisabled,
   cancelButtonRef,
 }: BulkTransactionFormActionsProps) => {
@@ -30,6 +32,7 @@ export const BulkTransactionFormActions = ({
         variant="inverse"
         className={FORM_BUTTON_CLASS_NAME}
         onClick={onAddRow}
+        disabled={isRowAdditionDisabled}
       >
         {t('addTransactionRow')}
       </Button>
@@ -38,6 +41,7 @@ export const BulkTransactionFormActions = ({
         variant="inverse"
         className={FORM_BUTTON_CLASS_NAME}
         onClick={onDuplicateLastRow}
+        disabled={isRowAdditionDisabled}
       >
         {t('duplicateLastRow')}
       </Button>

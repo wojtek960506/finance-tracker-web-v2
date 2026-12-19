@@ -4,12 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { forwardRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useSettingsStore } from '@store/settings-store';
 import { createTestQueryClient } from '@test-utils/create-test-query-client';
 
 import { CreateBulkTransaction } from './create-bulk-transaction';
 
 const mocks = vi.hoisted(() => ({
   createBulkTransactions: vi.fn(),
+  getTransactionDescriptions: vi.fn(),
   location: { state: undefined as { returnTo: string } | undefined },
   navigate: vi.fn(),
   normalizeApiError: vi.fn(),
@@ -27,6 +29,8 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@transactions/api', () => ({
   createBulkTransactions: (...args: unknown[]) => mocks.createBulkTransactions(...args),
+  getTransactionDescriptions: (...args: unknown[]) =>
+    mocks.getTransactionDescriptions(...args),
 }));
 
 vi.mock('@shared/api/api-error', () => ({
@@ -282,7 +286,9 @@ vi.mock('@/components/ui/select', () => ({
 describe('CreateBulkTransaction', () => {
   beforeEach(() => {
     mocks.location.state = undefined;
+    useSettingsStore.setState({ baseCurrency: '' });
     vi.clearAllMocks();
+    mocks.getTransactionDescriptions.mockResolvedValue([]);
   });
 
   it('starts with one row, adds another row, and allows quick deletion', async () => {
@@ -297,6 +303,16 @@ describe('CreateBulkTransaction', () => {
 
     expect(screen.getByText('bulkTransactionPageTitle')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /delete-row-/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'addTransactionRow' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'duplicateLastRow' })).toBeDisabled();
+
+    await user.selectOptions(
+      screen.getAllByRole('combobox', { name: 'transactionKind' })[0],
+      'standard',
+    );
+
+    expect(screen.getByRole('button', { name: 'addTransactionRow' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'duplicateLastRow' })).toBeEnabled();
 
     await user.click(screen.getByRole('button', { name: 'addTransactionRow' }));
 
@@ -331,7 +347,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'expense',
     );
-    await user.type(screen.getByRole('textbox', { name: 'description' }), 'Groceries');
+    await user.type(screen.getByRole('combobox', { name: 'description' }), 'Groceries');
     await user.type(screen.getByLabelText('number-input'), '10');
     await user.type(screen.getByLabelText('currency'), 'USD');
 
@@ -354,7 +370,7 @@ describe('CreateBulkTransaction', () => {
     );
     await user.type(dateInputs[1], '2024-01-04');
 
-    const descriptions = screen.getAllByRole('textbox', { name: 'description' });
+    const descriptions = screen.getAllByRole('combobox', { name: 'description' });
     await user.type(descriptions[1], 'Copied groceries');
 
     const numberInputs = screen.getAllByLabelText('number-input');
@@ -371,7 +387,7 @@ describe('CreateBulkTransaction', () => {
     );
     expect(screen.getAllByTestId('mock-select-trigger-transactionKind')[2]).toHaveFocus();
 
-    expect(screen.getAllByRole('textbox', { name: 'description' })[2]).toHaveValue(
+    expect(screen.getAllByRole('combobox', { name: 'description' })[2]).toHaveValue(
       'Copied groceries',
     );
     expect(screen.getAllByLabelText('number-input')[2]).toHaveValue('25');
@@ -511,7 +527,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'expense',
     );
-    await user.type(screen.getByRole('textbox', { name: 'description' }), 'Groceries');
+    await user.type(screen.getByRole('combobox', { name: 'description' }), 'Groceries');
     await user.type(screen.getByLabelText('number-input'), '10');
     await user.type(screen.getByLabelText('currency'), 'USD');
     await user.click(screen.getByRole('button', { name: 'createTransactions' }));
@@ -570,7 +586,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'expense',
     );
-    await user.type(screen.getByRole('textbox', { name: 'description' }), 'Groceries');
+    await user.type(screen.getByRole('combobox', { name: 'description' }), 'Groceries');
     await user.type(screen.getByLabelText('number-input'), '10');
     await user.type(screen.getByLabelText('currency'), 'USD');
 
@@ -621,7 +637,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'expense',
     );
-    const descriptionField = screen.getByRole('textbox', { name: 'description' });
+    const descriptionField = screen.getByRole('combobox', { name: 'description' });
     await user.type(descriptionField, 'Groceries');
     await user.type(screen.getByLabelText('number-input'), '10');
     await user.type(screen.getByLabelText('currency'), 'USD');
@@ -667,7 +683,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'expense',
     );
-    await user.type(screen.getByRole('textbox', { name: 'description' }), 'Groceries');
+    await user.type(screen.getByRole('combobox', { name: 'description' }), 'Groceries');
     await user.type(screen.getByLabelText('number-input'), '10');
     await user.type(screen.getByLabelText('currency'), 'USD');
 
@@ -683,7 +699,7 @@ describe('CreateBulkTransaction', () => {
     );
     await user.type(dateInputs[1], '2024-01-04');
 
-    const descriptions = screen.getAllByRole('textbox', { name: 'description' });
+    const descriptions = screen.getAllByRole('combobox', { name: 'description' });
     await user.type(descriptions[1], 'Move funds');
 
     const numberInputs = screen.getAllByLabelText('number-input');
@@ -752,7 +768,7 @@ describe('CreateBulkTransaction', () => {
       'inst-apple-id',
     );
     await user.type(
-      screen.getByRole('textbox', { name: 'description' }),
+      screen.getByRole('combobox', { name: 'description' }),
       'Buy 5 AAPL shares',
     );
     await user.type(screen.getByLabelText('number-input'), '750.50');
@@ -846,7 +862,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('combobox', { name: 'transactionType' }),
       'income',
     );
-    await user.type(screen.getByRole('textbox', { name: 'description' }), 'Salary');
+    await user.type(screen.getByRole('combobox', { name: 'description' }), 'Salary');
     await user.type(screen.getByLabelText('number-input'), '5000');
     await user.type(screen.getByLabelText('currency'), 'USD');
 
@@ -869,7 +885,7 @@ describe('CreateBulkTransaction', () => {
       screen.getByRole('textbox', { name: 'investmentInstrument' }),
       'inst-msft',
     );
-    const descriptions = screen.getAllByRole('textbox', { name: 'description' });
+    const descriptions = screen.getAllByRole('combobox', { name: 'description' });
     await user.type(descriptions[1], 'MSFT Sale');
 
     const numberInputs = screen.getAllByLabelText('number-input');
@@ -910,5 +926,127 @@ describe('CreateBulkTransaction', () => {
         ],
       }),
     );
+  });
+
+  it('defaults currency to baseCurrency for standard, transfer, and investment rows without marking untouched rows as dirty', async () => {
+    useSettingsStore.setState({ baseCurrency: 'PLN' });
+    const user = userEvent.setup();
+    const client = createTestQueryClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <CreateBulkTransaction />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/transactions/new', {
+      state: { returnTo: '/transactions' },
+    });
+
+    const kindSelect = screen.getByRole('combobox', { name: 'transactionKind' });
+
+    await user.selectOptions(kindSelect, 'standard');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'transfer');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'investment');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'exchange');
+    expect(screen.getByLabelText('expenseCurrency')).toHaveValue('');
+    expect(screen.getByLabelText('incomeCurrency')).toHaveValue('');
+  });
+
+  it('applies subtle inflow/outflow highlighting based on row direction', async () => {
+    const user = userEvent.setup();
+    const client = createTestQueryClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <CreateBulkTransaction />
+      </QueryClientProvider>,
+    );
+
+    const deleteButton = screen.getByRole('button', { name: 'delete-row-1' });
+    const getRowContainer = () => deleteButton.closest('div.rounded-xl');
+
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+
+    const kindSelect = screen.getByRole('combobox', { name: 'transactionKind' });
+
+    await user.selectOptions(kindSelect, 'standard');
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+
+    const typeSelect = screen.getByRole('combobox', { name: 'transactionType' });
+    await user.selectOptions(typeSelect, 'income');
+    expect(getRowContainer()).toHaveClass('border-bt-primary/20', 'bg-bt-primary/5');
+
+    await user.selectOptions(typeSelect, 'expense');
+    expect(getRowContainer()).toHaveClass('border-destructive/20', 'bg-destructive/5');
+
+    await user.selectOptions(kindSelect, 'investment');
+    const operationSelect = screen.getByRole('combobox', {
+      name: 'investmentOperationKind',
+    });
+    expect(getRowContainer()).toHaveClass('border-destructive/20', 'bg-destructive/5');
+
+    await user.selectOptions(operationSelect, 'sell');
+    expect(getRowContainer()).toHaveClass('border-bt-primary/20', 'bg-bt-primary/5');
+
+    await user.selectOptions(kindSelect, 'transfer');
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+  });
+
+  it('renders shared description datalist and updates category and transactionType on match', async () => {
+    mocks.getTransactionDescriptions.mockResolvedValue([
+      {
+        description: 'Groceries',
+        categoryId: 'cat-food',
+        transactionType: 'expense',
+      },
+      {
+        description: 'Salary',
+        categoryId: 'cat-income',
+        transactionType: 'income',
+      },
+    ]);
+
+    const user = userEvent.setup();
+    const client = createTestQueryClient();
+
+    const { container } = render(
+      <QueryClientProvider client={client}>
+        <CreateBulkTransaction />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() =>
+      expect(container.querySelectorAll('#bulk-descriptions option')).toHaveLength(2),
+    );
+
+    const kindSelect = screen.getByRole('combobox', { name: 'transactionKind' });
+    await user.selectOptions(kindSelect, 'standard');
+
+    const descriptionInput = screen.getByRole('combobox', { name: 'description' });
+    expect(descriptionInput).toHaveAttribute('list', 'bulk-descriptions');
+
+    await user.type(descriptionInput, 'groceries');
+
+    expect(screen.getByRole('combobox', { name: 'transactionType' })).toHaveValue(
+      'expense',
+    );
+    expect(screen.getByLabelText('category')).toHaveValue('cat-food');
+
+    // Overwrites transactionType/categoryId when switching to another matching description
+    await user.clear(descriptionInput);
+    await user.type(descriptionInput, 'Salary');
+
+    expect(screen.getByRole('combobox', { name: 'transactionType' })).toHaveValue(
+      'income',
+    );
+    expect(screen.getByLabelText('category')).toHaveValue('cat-income');
   });
 });

@@ -16,18 +16,22 @@ import {
 
 import type { BulkTransactionKind, BulkTransactionRowValues } from './types';
 
-export const getBulkStandardTransactionFormValues =
-  (): StandardTransactionFormValues => ({
-    ...getDefaultStandardTransactionFormValues(),
-    date: '',
-    transactionType: '' as StandardTransactionFormValues['transactionType'],
-  });
+export const getBulkStandardTransactionFormValues = (
+  baseCurrency = '',
+): StandardTransactionFormValues => ({
+  ...getDefaultStandardTransactionFormValues(),
+  date: '',
+  currency: baseCurrency,
+  transactionType: '' as StandardTransactionFormValues['transactionType'],
+});
 
-export const getBulkTransferTransactionFormValues =
-  (): TransferTransactionFormValues => ({
-    ...getDefaultTransferTransactionFormValues(),
-    date: '',
-  });
+export const getBulkTransferTransactionFormValues = (
+  baseCurrency = '',
+): TransferTransactionFormValues => ({
+  ...getDefaultTransferTransactionFormValues(),
+  date: '',
+  currency: baseCurrency,
+});
 
 export const getBulkExchangeTransactionFormValues =
   (): ExchangeTransactionFormValues => ({
@@ -35,18 +39,22 @@ export const getBulkExchangeTransactionFormValues =
     date: '',
   });
 
-export const getBulkInvestmentTransactionFormValues =
-  (): InvestmentTransactionFormValues => ({
-    ...getDefaultInvestmentTransactionFormValues(),
-    date: '',
-  });
+export const getBulkInvestmentTransactionFormValues = (
+  baseCurrency = '',
+): InvestmentTransactionFormValues => ({
+  ...getDefaultInvestmentTransactionFormValues(),
+  date: '',
+  currency: baseCurrency,
+});
 
-export const getDefaultBulkTransactionRowValues = (): BulkTransactionRowValues => ({
+export const getDefaultBulkTransactionRowValues = (
+  baseCurrency = '',
+): BulkTransactionRowValues => ({
   kind: '',
-  standardValues: getBulkStandardTransactionFormValues(),
-  transferValues: getBulkTransferTransactionFormValues(),
+  standardValues: getBulkStandardTransactionFormValues(baseCurrency),
+  transferValues: getBulkTransferTransactionFormValues(baseCurrency),
   exchangeValues: getBulkExchangeTransactionFormValues(),
-  investmentValues: getBulkInvestmentTransactionFormValues(),
+  investmentValues: getBulkInvestmentTransactionFormValues(baseCurrency),
 });
 
 export const getDeleteActionLabel = (index: number) => `delete-row-${index + 1}`;

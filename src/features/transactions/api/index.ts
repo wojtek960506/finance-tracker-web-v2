@@ -8,6 +8,7 @@ export * from './empty-trash';
 export * from './export-transactions';
 export * from './get-account-statistics';
 export * from './get-transaction';
+export * from './get-transaction-descriptions';
 export * from './get-transaction-totals';
 export * from './get-transactions';
 export * from './get-trashed-transaction';

@@ -6,6 +6,8 @@ import {
   REQUIRED_LABEL_CLASS_NAME,
 } from '@transactions/components/transaction-forms';
 
+export const BULK_DESCRIPTIONS_DATALIST_ID = 'bulk-descriptions';
+
 export const bulkTransactionKinds = [
   'standard',
   'transfer',

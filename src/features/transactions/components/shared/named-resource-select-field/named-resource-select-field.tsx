@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -9,6 +9,8 @@ import {
 } from '@named-resources/api';
 import { getFavoriteIcon } from '@transactions/components/shared';
 import { getTransactionNamedResourceLabel } from '@transactions/utils';
+
+import { EMPTY_EXCLUDED_SYSTEM_NAMES, groupAndSortNamedResources } from './utils';
 
 import {
   Select,
@@ -21,6 +23,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+export type PreloadedNamedResourceOptions = {
+  favoriteResources: INamedResource[];
+  otherResources: INamedResource[];
+  isLoading: boolean;
+};
+
 type NamedResourceSelectFieldProps = {
   kind: NamedResourceKind;
   value: string;
@@ -30,7 +38,11 @@ type NamedResourceSelectFieldProps = {
   clearLabel?: string;
   includeSystem?: boolean;
   excludedSystemNames?: string[];
+  preloadedOptions?: PreloadedNamedResourceOptions;
+  lazyOptions?: boolean;
 };
+
+const EMPTY_RESOURCES: INamedResource[] = [];
 
 const renderResourceOption = (
   resource: INamedResource,
@@ -55,62 +67,83 @@ export const NamedResourceSelectField = ({
   clearable = false,
   clearLabel,
   includeSystem = kind !== 'categories',
-  excludedSystemNames = [],
+  excludedSystemNames = EMPTY_EXCLUDED_SYSTEM_NAMES,
+  preloadedOptions,
+  lazyOptions = false,
 }: NamedResourceSelectFieldProps) => {
   const { t: tNamedResources, i18n } = useTranslation('namedResources');
+  const [open, setOpen] = useState(false);
+  const hasPreloadedOptions = preloadedOptions !== undefined;
+  const shouldRenderOptions = !lazyOptions || open || Boolean(value);
 
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading: isQueryLoading } = useQuery({
     queryKey: [kind],
     queryFn: async () => await getNamedResources(kind),
+    enabled: !hasPreloadedOptions,
   });
   const collator = useMemo(
     () =>
-      new Intl.Collator(i18n.language, {
-        sensitivity: 'base',
-        numeric: true,
-      }),
-    [i18n.language],
+      hasPreloadedOptions
+        ? null
+        : new Intl.Collator(i18n.language, {
+            sensitivity: 'base',
+            numeric: true,
+          }),
+    [hasPreloadedOptions, i18n.language],
   );
 
-  const availableResources = useMemo(
-    () =>
-      data.filter((resource) => {
-        if (resource.type !== 'system') {
-          return true;
-        }
+  const computedOptions = useMemo(() => {
+    if (hasPreloadedOptions || !collator) {
+      return {
+        favoriteResources: EMPTY_RESOURCES,
+        otherResources: EMPTY_RESOURCES,
+      };
+    }
 
-        if (!includeSystem) {
-          return false;
-        }
+    return groupAndSortNamedResources({
+      resources: data,
+      includeSystem,
+      excludedSystemNames,
+      collator,
+      tNamedResources,
+    });
+  }, [
+    collator,
+    data,
+    excludedSystemNames,
+    hasPreloadedOptions,
+    includeSystem,
+    tNamedResources,
+  ]);
 
-        return !excludedSystemNames.includes(resource.name);
-      }),
-    [data, excludedSystemNames, includeSystem],
-  );
-  const sortResourcesByDisplayLabel = useMemo(
-    () => (resources: INamedResource[]) =>
-      [...resources].sort((left, right) =>
-        collator.compare(
-          getTransactionNamedResourceLabel(left, tNamedResources),
-          getTransactionNamedResourceLabel(right, tNamedResources),
-        ),
-      ),
-    [collator, tNamedResources],
-  );
+  const favoriteResources =
+    preloadedOptions?.favoriteResources ?? computedOptions.favoriteResources;
+  const otherResources =
+    preloadedOptions?.otherResources ?? computedOptions.otherResources;
+  const isLoading = preloadedOptions?.isLoading ?? isQueryLoading;
 
-  const favoriteResources = useMemo(
-    () =>
-      sortResourcesByDisplayLabel(
-        availableResources.filter((resource) => resource.isFavorite),
-      ),
-    [availableResources, sortResourcesByDisplayLabel],
-  );
-  const otherResources = useMemo(
-    () =>
-      sortResourcesByDisplayLabel(
-        availableResources.filter((resource) => !resource.isFavorite),
-      ),
-    [availableResources, sortResourcesByDisplayLabel],
+  const selectedResource = useMemo(() => {
+    if (!value) {
+      return undefined;
+    }
+
+    return (
+      favoriteResources.find((resource) => resource.id === value) ??
+      otherResources.find((resource) => resource.id === value)
+    );
+  }, [favoriteResources, otherResources, value]);
+
+  // Radix Select's hidden bubble <select> dispatches a change event with "" when
+  // `value` is set programmatically before the portal mounts any <SelectItem>.
+  const handleValueChange = useCallback(
+    (nextValue: string) => {
+      if (!nextValue) {
+        return;
+      }
+
+      onChange(nextValue);
+    },
+    [onChange],
   );
 
   return (
@@ -120,36 +153,50 @@ export const NamedResourceSelectField = ({
       clearLabel={clearLabel}
       onClear={() => onChange('')}
     >
-      <Select value={value} onValueChange={onChange} disabled={isLoading}>
+      <Select
+        value={value}
+        onValueChange={handleValueChange}
+        disabled={isLoading}
+        open={open}
+        onOpenChange={setOpen}
+      >
         <SelectTrigger
           showChevron={!clearable}
           className={clearable ? 'w-full pr-20' : 'w-full'}
         >
           <SelectValue
             placeholder={isLoading ? tNamedResources('loadingResources') : placeholder}
-          />
+          >
+            {selectedResource
+              ? renderResourceOption(selectedResource, tNamedResources)
+              : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-56">
-          {favoriteResources.length > 0 ? (
-            <SelectGroup>
-              {favoriteResources.map((resource) => (
-                <SelectItem key={resource.id} value={resource.id}>
-                  {renderResourceOption(resource, tNamedResources)}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          ) : null}
-
-          {otherResources.length > 0 ? (
+          {shouldRenderOptions ? (
             <>
-              {favoriteResources.length > 0 ? <SelectSeparator /> : null}
-              <SelectGroup>
-                {otherResources.map((resource) => (
-                  <SelectItem key={resource.id} value={resource.id}>
-                    {renderResourceOption(resource, tNamedResources)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
+              {favoriteResources.length > 0 ? (
+                <SelectGroup>
+                  {favoriteResources.map((resource) => (
+                    <SelectItem key={resource.id} value={resource.id}>
+                      {renderResourceOption(resource, tNamedResources)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ) : null}
+
+              {otherResources.length > 0 ? (
+                <>
+                  {favoriteResources.length > 0 ? <SelectSeparator /> : null}
+                  <SelectGroup>
+                    {otherResources.map((resource) => (
+                      <SelectItem key={resource.id} value={resource.id}>
+                        {renderResourceOption(resource, tNamedResources)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </>
+              ) : null}
             </>
           ) : null}
         </SelectContent>
