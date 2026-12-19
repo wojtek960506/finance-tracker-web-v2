@@ -11,6 +11,7 @@ import { FieldError } from '@transactions/components/transaction-forms';
 import { EXCHANGE_CATEGORY, TRANSFER_CATEGORY } from '@transactions/consts';
 
 import {
+  BULK_DESCRIPTIONS_DATALIST_ID,
   COMPACT_FIELD_CLASS_NAME,
   COMPACT_LABEL_CLASS_NAME,
   getBulkLabelClassName,
@@ -45,6 +46,36 @@ export const StandardRowFields = memo(
       name: `rows.${index}.standardValues.transactionType`,
     });
 
+    const descriptionField = form.register(`rows.${index}.standardValues.description`);
+
+    const applyDescriptionSuggestion = (rawDescription: string) => {
+      const match = selectOptions.descriptionSuggestionMap.get(
+        rawDescription.trim().toLowerCase(),
+      );
+      if (!match) return;
+
+      const setOptions = {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      };
+
+      if (match.transactionType) {
+        form.setValue(
+          `rows.${index}.standardValues.transactionType`,
+          match.transactionType,
+          setOptions,
+        );
+      }
+
+      if (match.categoryId) {
+        form.setValue(
+          `rows.${index}.standardValues.categoryId`,
+          match.categoryId,
+          setOptions,
+        );
+      }
+    };
+
     return (
       <div className="flex min-w-max items-start gap-2">
         <Label className={`${COMPACT_LABEL_CLASS_NAME} ${INLINE_FIELD_CLASS_NAME}`}>
@@ -57,6 +88,25 @@ export const StandardRowFields = memo(
             )}
           />
           <FieldError message={errors?.date?.message && t(errors.date.message)} />
+        </Label>
+
+        <Label className={`${COMPACT_LABEL_CLASS_NAME} ${INLINE_FIELD_CLASS_NAME}`}>
+          <span className={getBulkLabelClassName(showLabels, true)}>
+            {t('description')}
+          </span>
+          <Input
+            {...descriptionField}
+            list={BULK_DESCRIPTIONS_DATALIST_ID}
+            autoComplete="off"
+            onChange={(event) => {
+              descriptionField.onChange(event);
+              applyDescriptionSuggestion(event.target.value);
+            }}
+            className={COMPACT_FIELD_CLASS_NAME}
+          />
+          <FieldError
+            message={errors?.description?.message && t(errors.description.message)}
+          />
         </Label>
 
         <Label className={`${COMPACT_LABEL_CLASS_NAME} ${INLINE_FIELD_CLASS_NAME}`}>
@@ -77,19 +127,6 @@ export const StandardRowFields = memo(
             message={
               errors?.transactionType?.message && t(errors.transactionType.message)
             }
-          />
-        </Label>
-
-        <Label className={`${COMPACT_LABEL_CLASS_NAME} ${INLINE_FIELD_CLASS_NAME}`}>
-          <span className={getBulkLabelClassName(showLabels, true)}>
-            {t('description')}
-          </span>
-          <Input
-            {...form.register(`rows.${index}.standardValues.description`)}
-            className={COMPACT_FIELD_CLASS_NAME}
-          />
-          <FieldError
-            message={errors?.description?.message && t(errors.description.message)}
           />
         </Label>
 

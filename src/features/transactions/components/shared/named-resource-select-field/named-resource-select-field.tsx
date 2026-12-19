@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -122,6 +122,30 @@ export const NamedResourceSelectField = ({
     preloadedOptions?.otherResources ?? computedOptions.otherResources;
   const isLoading = preloadedOptions?.isLoading ?? isQueryLoading;
 
+  const selectedResource = useMemo(() => {
+    if (!value) {
+      return undefined;
+    }
+
+    return (
+      favoriteResources.find((resource) => resource.id === value) ??
+      otherResources.find((resource) => resource.id === value)
+    );
+  }, [favoriteResources, otherResources, value]);
+
+  // Radix Select's hidden bubble <select> dispatches a change event with "" when
+  // `value` is set programmatically before the portal mounts any <SelectItem>.
+  const handleValueChange = useCallback(
+    (nextValue: string) => {
+      if (!nextValue) {
+        return;
+      }
+
+      onChange(nextValue);
+    },
+    [onChange],
+  );
+
   return (
     <SelectControl
       clearable={clearable}
@@ -131,7 +155,7 @@ export const NamedResourceSelectField = ({
     >
       <Select
         value={value}
-        onValueChange={onChange}
+        onValueChange={handleValueChange}
         disabled={isLoading}
         open={open}
         onOpenChange={setOpen}
@@ -142,7 +166,11 @@ export const NamedResourceSelectField = ({
         >
           <SelectValue
             placeholder={isLoading ? tNamedResources('loadingResources') : placeholder}
-          />
+          >
+            {selectedResource
+              ? renderResourceOption(selectedResource, tNamedResources)
+              : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-56">
           {shouldRenderOptions ? (

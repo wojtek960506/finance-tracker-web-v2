@@ -10,6 +10,7 @@ import {
 import { FieldError } from '@transactions/components/transaction-forms';
 
 import {
+  BULK_DESCRIPTIONS_DATALIST_ID,
   COMPACT_FIELD_CLASS_NAME,
   COMPACT_LABEL_CLASS_NAME,
   getBulkLabelClassName,
@@ -57,6 +58,8 @@ export const ExchangeRowFields = memo(
           </span>
           <Input
             {...form.register(`rows.${index}.exchangeValues.description`)}
+            list={BULK_DESCRIPTIONS_DATALIST_ID}
+            autoComplete="off"
             className={COMPACT_FIELD_CLASS_NAME}
           />
           <FieldError

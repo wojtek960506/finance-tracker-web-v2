@@ -6,6 +6,10 @@ import { getCurrencies } from '@features/currencies/api';
 import { getInstruments, type InvestmentInstrument } from '@features/investments/api';
 import { getNamedResources } from '@named-resources/api';
 import {
+  getTransactionDescriptions,
+  type TransactionDescriptionSuggestion,
+} from '@transactions/api';
+import {
   type CurrencyOption,
   type PreloadedNamedResourceOptions,
 } from '@transactions/components/shared';
@@ -22,6 +26,8 @@ export type BulkSelectOptions = {
   accounts: PreloadedNamedResourceOptions;
   instruments: InvestmentInstrument[];
   isInstrumentsLoading: boolean;
+  descriptionSuggestions: TransactionDescriptionSuggestion[];
+  descriptionSuggestionMap: Map<string, TransactionDescriptionSuggestion>;
 };
 
 export const useBulkSelectOptions = (): BulkSelectOptions => {
@@ -51,6 +57,23 @@ export const useBulkSelectOptions = (): BulkSelectOptions => {
     queryKey: ['instruments'],
     queryFn: async () => await getInstruments(),
   });
+
+  const { data: descriptionSuggestions = [] } = useQuery({
+    queryKey: ['transaction-descriptions'],
+    queryFn: async () => await getTransactionDescriptions(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const descriptionSuggestionMap = useMemo(() => {
+    const map = new Map<string, TransactionDescriptionSuggestion>();
+    for (const suggestion of descriptionSuggestions) {
+      const key = suggestion.description.trim().toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, suggestion);
+      }
+    }
+    return map;
+  }, [descriptionSuggestions]);
 
   const language = i18n?.language;
 
@@ -112,11 +135,15 @@ export const useBulkSelectOptions = (): BulkSelectOptions => {
       accounts,
       instruments,
       isInstrumentsLoading,
+      descriptionSuggestions,
+      descriptionSuggestionMap,
     }),
     [
       accounts,
       categories,
       currencies,
+      descriptionSuggestionMap,
+      descriptionSuggestions,
       instruments,
       isCurrenciesLoading,
       isInstrumentsLoading,

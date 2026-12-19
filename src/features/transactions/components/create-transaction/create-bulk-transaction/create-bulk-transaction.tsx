@@ -8,6 +8,7 @@ import { preventImplicitFormSubmit } from '@transactions/components/transaction-
 import { BulkTransactionDiscardModal } from './bulk-transaction-discard-modal';
 import { BulkTransactionFormActions } from './bulk-transaction-form-actions';
 import { BulkTransactionRow } from './bulk-transaction-row';
+import { BULK_DESCRIPTIONS_DATALIST_ID } from './consts';
 import { useCreateBulkTransaction } from './use-create-bulk-transaction';
 
 export const CreateBulkTransaction = () => {
@@ -105,6 +106,12 @@ export const CreateBulkTransaction = () => {
         onClose={() => setCreateInstrumentRowIndex(null)}
         onSuccess={handleCreateInstrumentSuccess}
       />
+
+      <datalist id={BULK_DESCRIPTIONS_DATALIST_ID}>
+        {selectOptions.descriptionSuggestions.map((item) => (
+          <option key={item.description} value={item.description} />
+        ))}
+      </datalist>
     </Card>
   );
 };

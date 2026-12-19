@@ -1423,6 +1423,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/transactions/descriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get transaction descriptions
+         * @description Return distinct transaction descriptions ordered by frequency and recency.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransactionDescriptionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/transactions/trash": {
         parameters: {
             query?: never;
@@ -5158,6 +5200,12 @@ export interface components {
         TestTransactionsCreateResponseInput: {
             insertedCount: number;
         };
+        TransactionDescriptionSuggestionInput: {
+            description: string;
+            categoryId?: string | null;
+            transactionType?: ("expense" | "income") | null;
+        };
+        TransactionDescriptionsResponseInput: components["schemas"]["TransactionDescriptionSuggestionInput"][];
         DashboardNetWorthSummaryInput: {
             total: number;
             liquidCash: number;
@@ -6574,6 +6622,12 @@ export interface components {
         TestTransactionsCreateResponse: {
             insertedCount: number;
         };
+        TransactionDescriptionSuggestion: {
+            description: string;
+            categoryId?: string | null;
+            transactionType?: ("expense" | "income") | null;
+        };
+        TransactionDescriptionsResponse: components["schemas"]["TransactionDescriptionSuggestion"][];
         DashboardNetWorthSummary: {
             total: number;
             liquidCash: number;
