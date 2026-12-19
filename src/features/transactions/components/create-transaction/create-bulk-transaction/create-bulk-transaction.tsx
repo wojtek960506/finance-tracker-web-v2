@@ -40,6 +40,8 @@ export const CreateBulkTransaction = () => {
     appendRow();
   }, [appendRow]);
 
+  const isLastRowEmpty = (rowKinds[rowKinds.length - 1] ?? '') === '';
+
   return (
     <Card className="flex max-h-full min-h-0 w-full flex-col gap-3 overflow-hidden">
       <div className="flex items-center justify-between gap-3">
@@ -84,6 +86,7 @@ export const CreateBulkTransaction = () => {
           onDuplicateLastRow={duplicateLastRow}
           onCancel={handleCancel}
           isPending={isPending}
+          isRowAdditionDisabled={isLastRowEmpty}
           isSubmitDisabled={isPending || meaningfulRowsCount === 0}
           cancelButtonRef={cancelButtonRef}
         />

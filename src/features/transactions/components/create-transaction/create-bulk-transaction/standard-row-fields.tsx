@@ -146,6 +146,7 @@ export const StandardRowFields = memo(
                 includeSystem
                 excludedSystemNames={EXCLUDED_STANDARD_CATEGORIES}
                 preloadedOptions={selectOptions.categories}
+                lazyOptions
               />
             )}
           />
@@ -166,6 +167,7 @@ export const StandardRowFields = memo(
                 onChange={field.onChange}
                 placeholder=""
                 preloadedOptions={selectOptions.paymentMethods}
+                lazyOptions
               />
             )}
           />
@@ -188,6 +190,7 @@ export const StandardRowFields = memo(
                 onChange={field.onChange}
                 placeholder=""
                 preloadedOptions={selectOptions.accounts}
+                lazyOptions
               />
             )}
           />

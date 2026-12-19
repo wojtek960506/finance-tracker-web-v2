@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 export const useBulkRowFocus = (fieldsLength: number) => {
   const kindSelectTriggerRefs = useRef(new Map<number, HTMLButtonElement>());
@@ -7,7 +7,7 @@ export const useBulkRowFocus = (fieldsLength: number) => {
   );
   const pendingKindFocusRowIndexRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (pendingKindFocusRowIndexRef.current === null) return;
 
     const targetIndex = pendingKindFocusRowIndexRef.current;

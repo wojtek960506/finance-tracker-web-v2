@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -39,6 +39,7 @@ type NamedResourceSelectFieldProps = {
   includeSystem?: boolean;
   excludedSystemNames?: string[];
   preloadedOptions?: PreloadedNamedResourceOptions;
+  lazyOptions?: boolean;
 };
 
 const EMPTY_RESOURCES: INamedResource[] = [];
@@ -68,9 +69,12 @@ export const NamedResourceSelectField = ({
   includeSystem = kind !== 'categories',
   excludedSystemNames = EMPTY_EXCLUDED_SYSTEM_NAMES,
   preloadedOptions,
+  lazyOptions = false,
 }: NamedResourceSelectFieldProps) => {
   const { t: tNamedResources, i18n } = useTranslation('namedResources');
+  const [open, setOpen] = useState(false);
   const hasPreloadedOptions = preloadedOptions !== undefined;
+  const shouldRenderOptions = !lazyOptions || open || Boolean(value);
 
   const { data = [], isLoading: isQueryLoading } = useQuery({
     queryKey: [kind],
@@ -125,7 +129,13 @@ export const NamedResourceSelectField = ({
       clearLabel={clearLabel}
       onClear={() => onChange('')}
     >
-      <Select value={value} onValueChange={onChange} disabled={isLoading}>
+      <Select
+        value={value}
+        onValueChange={onChange}
+        disabled={isLoading}
+        open={open}
+        onOpenChange={setOpen}
+      >
         <SelectTrigger
           showChevron={!clearable}
           className={clearable ? 'w-full pr-20' : 'w-full'}
@@ -135,26 +145,30 @@ export const NamedResourceSelectField = ({
           />
         </SelectTrigger>
         <SelectContent position="popper" className="max-h-56">
-          {favoriteResources.length > 0 ? (
-            <SelectGroup>
-              {favoriteResources.map((resource) => (
-                <SelectItem key={resource.id} value={resource.id}>
-                  {renderResourceOption(resource, tNamedResources)}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          ) : null}
-
-          {otherResources.length > 0 ? (
+          {shouldRenderOptions ? (
             <>
-              {favoriteResources.length > 0 ? <SelectSeparator /> : null}
-              <SelectGroup>
-                {otherResources.map((resource) => (
-                  <SelectItem key={resource.id} value={resource.id}>
-                    {renderResourceOption(resource, tNamedResources)}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
+              {favoriteResources.length > 0 ? (
+                <SelectGroup>
+                  {favoriteResources.map((resource) => (
+                    <SelectItem key={resource.id} value={resource.id}>
+                      {renderResourceOption(resource, tNamedResources)}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ) : null}
+
+              {otherResources.length > 0 ? (
+                <>
+                  {favoriteResources.length > 0 ? <SelectSeparator /> : null}
+                  <SelectGroup>
+                    {otherResources.map((resource) => (
+                      <SelectItem key={resource.id} value={resource.id}>
+                        {renderResourceOption(resource, tNamedResources)}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </>
+              ) : null}
             </>
           ) : null}
         </SelectContent>

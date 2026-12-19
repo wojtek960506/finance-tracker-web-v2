@@ -1,7 +1,11 @@
-import { useCallback } from 'react';
+import { type Dispatch, type SetStateAction, useCallback } from 'react';
 import type { UseFieldArrayReturn, UseFormReturn } from 'react-hook-form';
 
-import type { BulkTransactionFormValues, BulkTransactionKind } from '../types';
+import type {
+  BulkTransactionFormValues,
+  BulkTransactionKind,
+  BulkTransactionKindValue,
+} from '../types';
 import {
   cloneBulkTransactionRowValues,
   getBulkExchangeTransactionFormValues,
@@ -17,6 +21,7 @@ type UseBulkRowActionsProps = {
   append: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['append'];
   remove: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['remove'];
   replace: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['replace'];
+  setRowKinds: Dispatch<SetStateAction<BulkTransactionKindValue[]>>;
   setPendingKindFocusRowIndex: (index: number | null) => void;
 };
 
@@ -25,15 +30,17 @@ export const useBulkRowActions = ({
   append,
   remove,
   replace,
+  setRowKinds,
   setPendingKindFocusRowIndex,
 }: UseBulkRowActionsProps) => {
   const appendRow = useCallback(
     (rowValues = getDefaultBulkTransactionRowValues()) => {
       const nextRowIndex = form.getValues('rows').length;
-      append(rowValues);
+      append(rowValues, { shouldFocus: false });
+      setRowKinds((prev) => [...prev, rowValues.kind]);
       setPendingKindFocusRowIndex(nextRowIndex);
     },
-    [append, form, setPendingKindFocusRowIndex],
+    [append, form, setPendingKindFocusRowIndex, setRowKinds],
   );
 
   const duplicateLastRow = useCallback(() => {
@@ -41,53 +48,70 @@ export const useBulkRowActions = ({
     const lastRow =
       currentRows[currentRows.length - 1] ?? getDefaultBulkTransactionRowValues();
 
-    append(cloneBulkTransactionRowValues(lastRow));
+    append(cloneBulkTransactionRowValues(lastRow), { shouldFocus: false });
+    setRowKinds((prev) => [...prev, lastRow.kind]);
     setPendingKindFocusRowIndex(currentRows.length);
-  }, [append, form, setPendingKindFocusRowIndex]);
+  }, [append, form, setPendingKindFocusRowIndex, setRowKinds]);
 
   const setRowKind = useCallback(
     (index: number, kind: BulkTransactionKind) => {
       const currentRow = form.getValues(`rows.${index}`);
       const date = getBulkTransactionRowDate(currentRow);
+      const setOptions = {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      };
 
-      form.setValue(
-        `rows.${index}`,
-        {
-          ...getDefaultBulkTransactionRowValues(),
-          kind,
-          standardValues: {
-            ...getBulkStandardTransactionFormValues(),
-            date,
-          },
-          transferValues: {
-            ...getBulkTransferTransactionFormValues(),
-            date,
-          },
-          exchangeValues: {
-            ...getBulkExchangeTransactionFormValues(),
-            date,
-          },
-          investmentValues: {
-            ...getBulkInvestmentTransactionFormValues(),
-            date,
-          },
-        },
-        { shouldDirty: true, shouldValidate: form.formState.isSubmitted },
-      );
+      form.setValue(`rows.${index}.kind`, kind, setOptions);
+
+      switch (kind) {
+        case 'standard':
+          form.setValue(
+            `rows.${index}.standardValues`,
+            { ...getBulkStandardTransactionFormValues(), date },
+            setOptions,
+          );
+          break;
+        case 'transfer':
+          form.setValue(
+            `rows.${index}.transferValues`,
+            { ...getBulkTransferTransactionFormValues(), date },
+            setOptions,
+          );
+          break;
+        case 'exchange':
+          form.setValue(
+            `rows.${index}.exchangeValues`,
+            { ...getBulkExchangeTransactionFormValues(), date },
+            setOptions,
+          );
+          break;
+        case 'investment':
+          form.setValue(
+            `rows.${index}.investmentValues`,
+            { ...getBulkInvestmentTransactionFormValues(), date },
+            setOptions,
+          );
+          break;
+      }
+
+      setRowKinds((prev) => prev.map((item, i) => (i === index ? kind : item)));
     },
-    [form],
+    [form, setRowKinds],
   );
 
   const deleteRow = useCallback(
     (index: number) => {
       if (form.getValues('rows').length === 1) {
         replace([getDefaultBulkTransactionRowValues()]);
+        setRowKinds(['']);
         return;
       }
 
       remove(index);
+      setRowKinds((prev) => prev.filter((_, i) => i !== index));
     },
-    [form, remove, replace],
+    [form, remove, replace, setRowKinds],
   );
 
   return {

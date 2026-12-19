@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useMemo, useState } from 'react';
-import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 
 import { getTransactionsReturnTo } from '@transactions/utils';
 
 import { bulkTransactionFormSchema } from '../schemas';
-import type { BulkTransactionFormValues } from '../types';
+import type { BulkTransactionFormValues, BulkTransactionKindValue } from '../types';
 import { getDefaultBulkTransactionRowValues } from '../utils';
 
 import { useBulkDiscardModal } from './use-bulk-discard-modal';
@@ -29,25 +29,12 @@ export const useCreateBulkTransaction = () => {
     },
   });
 
+  const [rowKinds, setRowKinds] = useState<BulkTransactionKindValue[]>(['']);
+
   const { fields, append, remove, replace } = useFieldArray({
     control: form.control,
     name: 'rows',
   });
-
-  const kindFieldNames = useMemo(
-    () => fields.map((_, index) => `rows.${index}.kind` as const),
-    [fields],
-  );
-
-  const watchedKinds = useWatch({
-    control: form.control,
-    name: kindFieldNames,
-  });
-
-  const rowKinds = useMemo(
-    () => fields.map((field, index) => watchedKinds?.[index] ?? field.kind ?? ''),
-    [fields, watchedKinds],
-  );
 
   const meaningfulRowsCount = useMemo(
     () => rowKinds.filter((kind) => kind !== '').length,
@@ -63,6 +50,7 @@ export const useCreateBulkTransaction = () => {
     append,
     remove,
     replace,
+    setRowKinds,
     setPendingKindFocusRowIndex,
   });
 

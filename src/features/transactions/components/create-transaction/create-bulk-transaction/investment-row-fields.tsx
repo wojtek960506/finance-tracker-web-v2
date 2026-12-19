@@ -169,6 +169,7 @@ export const InvestmentRowFields = memo(
                 onChange={field.onChange}
                 placeholder=""
                 preloadedOptions={selectOptions.paymentMethods}
+                lazyOptions
               />
             )}
           />
@@ -191,6 +192,7 @@ export const InvestmentRowFields = memo(
                 onChange={field.onChange}
                 placeholder=""
                 preloadedOptions={selectOptions.accounts}
+                lazyOptions
               />
             )}
           />

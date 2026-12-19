@@ -297,6 +297,16 @@ describe('CreateBulkTransaction', () => {
 
     expect(screen.getByText('bulkTransactionPageTitle')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /delete-row-/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'addTransactionRow' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'duplicateLastRow' })).toBeDisabled();
+
+    await user.selectOptions(
+      screen.getAllByRole('combobox', { name: 'transactionKind' })[0],
+      'standard',
+    );
+
+    expect(screen.getByRole('button', { name: 'addTransactionRow' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'duplicateLastRow' })).toBeEnabled();
 
     await user.click(screen.getByRole('button', { name: 'addTransactionRow' }));
 
