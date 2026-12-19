@@ -1,6 +1,7 @@
+import clsx from 'clsx';
 import { Trash2 } from 'lucide-react';
 import { memo, useCallback } from 'react';
-import { type UseFormReturn, useFormState } from 'react-hook-form';
+import { type UseFormReturn, useFormState, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@shared/ui';
@@ -11,9 +12,34 @@ import { ExchangeRowFields } from './exchange-row-fields';
 import { InvestmentRowFields } from './investment-row-fields';
 import { StandardRowFields } from './standard-row-fields';
 import { TransferRowFields } from './transfer-row-fields';
-import type { BulkTransactionFormValues, BulkTransactionKind } from './types';
+import type {
+  BulkTransactionFormValues,
+  BulkTransactionKind,
+  BulkTransactionKindValue,
+} from './types';
 import type { BulkSelectOptions } from './use-create-bulk-transaction';
 import { getDeleteActionLabel } from './utils';
+
+const getBulkRowToneClassName = (
+  kind: BulkTransactionKindValue,
+  direction: string | undefined,
+) => {
+  if (
+    (kind === 'standard' && direction === 'income') ||
+    (kind === 'investment' && direction === 'sell')
+  ) {
+    return 'border-bt-primary/20 bg-bt-primary/5';
+  }
+
+  if (
+    (kind === 'standard' && direction === 'expense') ||
+    (kind === 'investment' && direction === 'buy')
+  ) {
+    return 'border-destructive/20 bg-destructive/5';
+  }
+
+  return 'border-fg/10 bg-bg/30';
+};
 
 type BulkTransactionRowProps = {
   form: UseFormReturn<BulkTransactionFormValues>;
@@ -47,6 +73,19 @@ export const BulkTransactionRow = memo(
       name: `rows.${index}.kind`,
     });
     const kindError = errors.rows?.[index]?.kind?.message;
+
+    const directionFieldName =
+      kind === 'standard'
+        ? (`rows.${index}.standardValues.transactionType` as const)
+        : kind === 'investment'
+          ? (`rows.${index}.investmentValues.operationKind` as const)
+          : (`rows.${index}.kind` as const);
+
+    const watchedDirection = useWatch({
+      control: form.control,
+      name: directionFieldName,
+      disabled: kind !== 'standard' && kind !== 'investment',
+    });
 
     const handleSetRowKind = useCallback(
       (nextKind: BulkTransactionKind) => onSetRowKind(index, nextKind),
@@ -105,7 +144,12 @@ export const BulkTransactionRow = memo(
     };
 
     return (
-      <div className="overflow-x-auto rounded-xl border border-fg/10 bg-bg/30 p-2">
+      <div
+        className={clsx(
+          'overflow-x-auto rounded-xl border p-2 transition-colors',
+          getBulkRowToneClassName(kind, watchedDirection),
+        )}
+      >
         <div className="flex min-w-max items-stretch gap-2">
           <div className="flex self-stretch flex-col">
             <Button

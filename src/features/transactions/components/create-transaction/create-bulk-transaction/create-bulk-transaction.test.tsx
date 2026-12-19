@@ -955,4 +955,44 @@ describe('CreateBulkTransaction', () => {
     expect(screen.getByLabelText('expenseCurrency')).toHaveValue('');
     expect(screen.getByLabelText('incomeCurrency')).toHaveValue('');
   });
+
+  it('applies subtle inflow/outflow highlighting based on row direction', async () => {
+    const user = userEvent.setup();
+    const client = createTestQueryClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <CreateBulkTransaction />
+      </QueryClientProvider>,
+    );
+
+    const deleteButton = screen.getByRole('button', { name: 'delete-row-1' });
+    const getRowContainer = () => deleteButton.closest('div.rounded-xl');
+
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+
+    const kindSelect = screen.getByRole('combobox', { name: 'transactionKind' });
+
+    await user.selectOptions(kindSelect, 'standard');
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+
+    const typeSelect = screen.getByRole('combobox', { name: 'transactionType' });
+    await user.selectOptions(typeSelect, 'income');
+    expect(getRowContainer()).toHaveClass('border-bt-primary/20', 'bg-bt-primary/5');
+
+    await user.selectOptions(typeSelect, 'expense');
+    expect(getRowContainer()).toHaveClass('border-destructive/20', 'bg-destructive/5');
+
+    await user.selectOptions(kindSelect, 'investment');
+    const operationSelect = screen.getByRole('combobox', {
+      name: 'investmentOperationKind',
+    });
+    expect(getRowContainer()).toHaveClass('border-destructive/20', 'bg-destructive/5');
+
+    await user.selectOptions(operationSelect, 'sell');
+    expect(getRowContainer()).toHaveClass('border-bt-primary/20', 'bg-bt-primary/5');
+
+    await user.selectOptions(kindSelect, 'transfer');
+    expect(getRowContainer()).toHaveClass('border-fg/10', 'bg-bg/30');
+  });
 });
