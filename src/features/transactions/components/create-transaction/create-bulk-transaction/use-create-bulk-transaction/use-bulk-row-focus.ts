@@ -1,7 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 export const useBulkRowFocus = (fieldsLength: number) => {
   const kindSelectTriggerRefs = useRef(new Map<number, HTMLButtonElement>());
+  const kindSelectTriggerCallbacksRef = useRef(
+    new Map<number, (node: HTMLButtonElement | null) => void>(),
+  );
   const pendingKindFocusRowIndexRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -16,8 +19,13 @@ export const useBulkRowFocus = (fieldsLength: number) => {
     trigger.focus();
   }, [fieldsLength]);
 
-  const registerKindSelectTrigger =
-    (index: number) => (node: HTMLButtonElement | null) => {
+  const registerKindSelectTrigger = useCallback((index: number) => {
+    const existing = kindSelectTriggerCallbacksRef.current.get(index);
+    if (existing) {
+      return existing;
+    }
+
+    const callback = (node: HTMLButtonElement | null) => {
       if (node) {
         kindSelectTriggerRefs.current.set(index, node);
         return;
@@ -26,9 +34,13 @@ export const useBulkRowFocus = (fieldsLength: number) => {
       kindSelectTriggerRefs.current.delete(index);
     };
 
-  const setPendingKindFocusRowIndex = (index: number | null) => {
+    kindSelectTriggerCallbacksRef.current.set(index, callback);
+    return callback;
+  }, []);
+
+  const setPendingKindFocusRowIndex = useCallback((index: number | null) => {
     pendingKindFocusRowIndexRef.current = index;
-  };
+  }, []);
 
   return {
     registerKindSelectTrigger,

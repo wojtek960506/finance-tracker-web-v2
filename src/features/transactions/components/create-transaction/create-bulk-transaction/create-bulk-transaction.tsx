@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CreateInstrumentModal } from '@features/investments/components/instruments';
@@ -8,15 +9,14 @@ import { BulkTransactionDiscardModal } from './bulk-transaction-discard-modal';
 import { BulkTransactionFormActions } from './bulk-transaction-form-actions';
 import { BulkTransactionRow } from './bulk-transaction-row';
 import { useCreateBulkTransaction } from './use-create-bulk-transaction';
-import { getDefaultBulkTransactionRowValues } from './utils';
 
 export const CreateBulkTransaction = () => {
   const { t } = useTranslation('transactions');
   const {
     form,
     fields,
-    rows,
-    meaningfulRows,
+    rowKinds,
+    meaningfulRowsCount,
     isPending,
     isDiscardModalOpen,
     setIsDiscardModalOpen,
@@ -31,8 +31,13 @@ export const CreateBulkTransaction = () => {
     onSubmit,
     handleCancel,
     handleConfirmDiscard,
+    handleOpenCreateInstrumentModal,
     handleCreateInstrumentSuccess,
   } = useCreateBulkTransaction();
+
+  const handleAddRow = useCallback(() => {
+    appendRow();
+  }, [appendRow]);
 
   return (
     <Card className="flex max-h-full min-h-0 w-full flex-col gap-3 overflow-hidden">
@@ -50,22 +55,22 @@ export const CreateBulkTransaction = () => {
         <div className="scrollbar-track-modal min-h-0 flex-1 overflow-y-auto pr-1">
           <div className="flex flex-col gap-2">
             {fields.map((field, index) => {
-              const row = rows?.[index] ?? getDefaultBulkTransactionRowValues();
-              const previousRowKind = index > 0 ? (rows?.[index - 1]?.kind ?? '') : null;
-              const showLabels = index === 0 || previousRowKind !== row.kind;
+              const kind = rowKinds[index] ?? '';
+              const previousRowKind = index > 0 ? (rowKinds[index - 1] ?? '') : null;
+              const showLabels = index === 0 || previousRowKind !== kind;
 
               return (
                 <BulkTransactionRow
                   key={field.id}
                   form={form}
                   index={index}
-                  row={row}
-                  isDeleteDisabled={fields.length === 1 && row.kind === ''}
+                  kind={kind}
+                  isDeleteDisabled={fields.length === 1 && kind === ''}
                   showLabels={showLabels}
                   registerKindSelectTrigger={registerKindSelectTrigger(index)}
-                  onSetRowKind={(kind) => setRowKind(index, kind)}
-                  onDeleteRow={() => deleteRow(index)}
-                  onAddNewInstrument={() => setCreateInstrumentRowIndex(index)}
+                  onSetRowKind={setRowKind}
+                  onDeleteRow={deleteRow}
+                  onAddNewInstrument={handleOpenCreateInstrumentModal}
                 />
               );
             })}
@@ -73,11 +78,11 @@ export const CreateBulkTransaction = () => {
         </div>
 
         <BulkTransactionFormActions
-          onAddRow={() => appendRow()}
+          onAddRow={handleAddRow}
           onDuplicateLastRow={duplicateLastRow}
           onCancel={handleCancel}
           isPending={isPending}
-          isSubmitDisabled={isPending || meaningfulRows.length === 0}
+          isSubmitDisabled={isPending || meaningfulRowsCount === 0}
           cancelButtonRef={cancelButtonRef}
         />
       </form>
@@ -86,7 +91,7 @@ export const CreateBulkTransaction = () => {
         isOpen={isDiscardModalOpen}
         onClose={() => setIsDiscardModalOpen(false)}
         onConfirm={handleConfirmDiscard}
-        meaningfulRowsCount={meaningfulRows.length}
+        meaningfulRowsCount={meaningfulRowsCount}
         restoreFocusRef={cancelButtonRef}
       />
 

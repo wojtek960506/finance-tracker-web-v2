@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import type { UseFieldArrayReturn, UseFormReturn } from 'react-hook-form';
 
 import type { BulkTransactionFormValues, BulkTransactionKind } from '../types';
@@ -13,7 +14,6 @@ import {
 
 type UseBulkRowActionsProps = {
   form: UseFormReturn<BulkTransactionFormValues>;
-  fields: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['fields'];
   append: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['append'];
   remove: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['remove'];
   replace: UseFieldArrayReturn<BulkTransactionFormValues, 'rows'>['replace'];
@@ -22,73 +22,73 @@ type UseBulkRowActionsProps = {
 
 export const useBulkRowActions = ({
   form,
-  fields,
   append,
   remove,
   replace,
   setPendingKindFocusRowIndex,
 }: UseBulkRowActionsProps) => {
-  const appendRow = (rowValues = getDefaultBulkTransactionRowValues()) => {
-    const nextRowIndex = fields.length;
-    append(rowValues);
-    setPendingKindFocusRowIndex(nextRowIndex);
-  };
+  const appendRow = useCallback(
+    (rowValues = getDefaultBulkTransactionRowValues()) => {
+      const nextRowIndex = form.getValues('rows').length;
+      append(rowValues);
+      setPendingKindFocusRowIndex(nextRowIndex);
+    },
+    [append, form, setPendingKindFocusRowIndex],
+  );
 
-  const duplicateLastRow = () => {
+  const duplicateLastRow = useCallback(() => {
     const currentRows = form.getValues('rows');
     const lastRow =
       currentRows[currentRows.length - 1] ?? getDefaultBulkTransactionRowValues();
-    const nextRows = [...currentRows, cloneBulkTransactionRowValues(lastRow)];
 
-    form.reset(
-      { rows: nextRows },
-      {
-        keepDirty: true,
-        keepErrors: true,
-        keepTouched: true,
-      },
-    );
-    setPendingKindFocusRowIndex(nextRows.length - 1);
-  };
+    append(cloneBulkTransactionRowValues(lastRow));
+    setPendingKindFocusRowIndex(currentRows.length);
+  }, [append, form, setPendingKindFocusRowIndex]);
 
-  const setRowKind = (index: number, kind: BulkTransactionKind) => {
-    const currentRow = form.getValues(`rows.${index}`);
-    const date = getBulkTransactionRowDate(currentRow);
+  const setRowKind = useCallback(
+    (index: number, kind: BulkTransactionKind) => {
+      const currentRow = form.getValues(`rows.${index}`);
+      const date = getBulkTransactionRowDate(currentRow);
 
-    form.setValue(
-      `rows.${index}`,
-      {
-        ...getDefaultBulkTransactionRowValues(),
-        kind,
-        standardValues: {
-          ...getBulkStandardTransactionFormValues(),
-          date,
+      form.setValue(
+        `rows.${index}`,
+        {
+          ...getDefaultBulkTransactionRowValues(),
+          kind,
+          standardValues: {
+            ...getBulkStandardTransactionFormValues(),
+            date,
+          },
+          transferValues: {
+            ...getBulkTransferTransactionFormValues(),
+            date,
+          },
+          exchangeValues: {
+            ...getBulkExchangeTransactionFormValues(),
+            date,
+          },
+          investmentValues: {
+            ...getBulkInvestmentTransactionFormValues(),
+            date,
+          },
         },
-        transferValues: {
-          ...getBulkTransferTransactionFormValues(),
-          date,
-        },
-        exchangeValues: {
-          ...getBulkExchangeTransactionFormValues(),
-          date,
-        },
-        investmentValues: {
-          ...getBulkInvestmentTransactionFormValues(),
-          date,
-        },
-      },
-      { shouldDirty: true, shouldValidate: form.formState.isSubmitted },
-    );
-  };
+        { shouldDirty: true, shouldValidate: form.formState.isSubmitted },
+      );
+    },
+    [form],
+  );
 
-  const deleteRow = (index: number) => {
-    if (fields.length === 1) {
-      replace([getDefaultBulkTransactionRowValues()]);
-      return;
-    }
+  const deleteRow = useCallback(
+    (index: number) => {
+      if (form.getValues('rows').length === 1) {
+        replace([getDefaultBulkTransactionRowValues()]);
+        return;
+      }
 
-    remove(index);
-  };
+      remove(index);
+    },
+    [form, remove, replace],
+  );
 
   return {
     appendRow,

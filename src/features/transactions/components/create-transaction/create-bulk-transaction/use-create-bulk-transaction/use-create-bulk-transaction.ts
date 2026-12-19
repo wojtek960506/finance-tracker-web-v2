@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 
@@ -7,10 +7,7 @@ import { getTransactionsReturnTo } from '@transactions/utils';
 
 import { bulkTransactionFormSchema } from '../schemas';
 import type { BulkTransactionFormValues } from '../types';
-import {
-  getDefaultBulkTransactionRowValues,
-  getMeaningfulBulkTransactionRows,
-} from '../utils';
+import { getDefaultBulkTransactionRowValues } from '../utils';
 
 import { useBulkDiscardModal } from './use-bulk-discard-modal';
 import { useBulkRowActions } from './use-bulk-row-actions';
@@ -36,19 +33,32 @@ export const useCreateBulkTransaction = () => {
     name: 'rows',
   });
 
-  const rows = useWatch({
+  const kindFieldNames = useMemo(
+    () => fields.map((_, index) => `rows.${index}.kind` as const),
+    [fields],
+  );
+
+  const watchedKinds = useWatch({
     control: form.control,
-    name: 'rows',
+    name: kindFieldNames,
   });
 
-  const meaningfulRows = getMeaningfulBulkTransactionRows(rows ?? []);
+  const rowKinds = useMemo(
+    () => fields.map((field, index) => watchedKinds?.[index] ?? field.kind ?? ''),
+    [fields, watchedKinds],
+  );
+
+  const meaningfulRowsCount = useMemo(
+    () => rowKinds.filter((kind) => kind !== '').length,
+    [rowKinds],
+  );
+
   const { registerKindSelectTrigger, setPendingKindFocusRowIndex } = useBulkRowFocus(
     fields.length,
   );
 
   const { appendRow, duplicateLastRow, setRowKind, deleteRow } = useBulkRowActions({
     form,
-    fields,
     append,
     remove,
     replace,
@@ -62,7 +72,7 @@ export const useCreateBulkTransaction = () => {
     handleCancel,
     handleConfirmDiscard,
   } = useBulkDiscardModal({
-    meaningfulRowsCount: meaningfulRows.length,
+    meaningfulRowsCount,
     returnTo,
   });
 
@@ -70,6 +80,10 @@ export const useCreateBulkTransaction = () => {
     form,
     returnTo,
   });
+
+  const handleOpenCreateInstrumentModal = useCallback((index: number) => {
+    setCreateInstrumentRowIndex(index);
+  }, []);
 
   const handleCreateInstrumentSuccess = (instrumentId: string) => {
     if (createInstrumentRowIndex !== null) {
@@ -84,8 +98,8 @@ export const useCreateBulkTransaction = () => {
   return {
     form,
     fields,
-    rows,
-    meaningfulRows,
+    rowKinds,
+    meaningfulRowsCount,
     isPending,
     isDiscardModalOpen,
     setIsDiscardModalOpen,
@@ -100,6 +114,7 @@ export const useCreateBulkTransaction = () => {
     onSubmit,
     handleCancel,
     handleConfirmDiscard,
+    handleOpenCreateInstrumentModal,
     handleCreateInstrumentSuccess,
   };
 };
