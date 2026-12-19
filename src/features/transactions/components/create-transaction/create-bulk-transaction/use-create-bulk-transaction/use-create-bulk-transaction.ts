@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 
+import { useSettingsStore } from '@store/settings-store';
 import { getTransactionsReturnTo } from '@transactions/utils';
 
 import { bulkTransactionFormSchema } from '../schemas';
@@ -18,6 +19,7 @@ import { useBulkSubmit } from './use-bulk-submit';
 export const useCreateBulkTransaction = () => {
   const location = useLocation();
   const returnTo = getTransactionsReturnTo(location.state);
+  const baseCurrency = useSettingsStore((state) => state.baseCurrency);
   const [createInstrumentRowIndex, setCreateInstrumentRowIndex] = useState<number | null>(
     null,
   );
@@ -25,7 +27,7 @@ export const useCreateBulkTransaction = () => {
   const form = useForm<BulkTransactionFormValues>({
     resolver: zodResolver(bulkTransactionFormSchema),
     defaultValues: {
-      rows: [getDefaultBulkTransactionRowValues()],
+      rows: [getDefaultBulkTransactionRowValues(baseCurrency)],
     },
   });
 
@@ -47,6 +49,7 @@ export const useCreateBulkTransaction = () => {
 
   const { appendRow, duplicateLastRow, setRowKind, deleteRow } = useBulkRowActions({
     form,
+    baseCurrency,
     append,
     remove,
     replace,

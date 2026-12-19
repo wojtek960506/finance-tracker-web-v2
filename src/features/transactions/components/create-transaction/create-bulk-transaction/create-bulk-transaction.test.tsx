@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { forwardRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useSettingsStore } from '@store/settings-store';
 import { createTestQueryClient } from '@test-utils/create-test-query-client';
 
 import { CreateBulkTransaction } from './create-bulk-transaction';
@@ -282,6 +283,7 @@ vi.mock('@/components/ui/select', () => ({
 describe('CreateBulkTransaction', () => {
   beforeEach(() => {
     mocks.location.state = undefined;
+    useSettingsStore.setState({ baseCurrency: '' });
     vi.clearAllMocks();
   });
 
@@ -920,5 +922,37 @@ describe('CreateBulkTransaction', () => {
         ],
       }),
     );
+  });
+
+  it('defaults currency to baseCurrency for standard, transfer, and investment rows without marking untouched rows as dirty', async () => {
+    useSettingsStore.setState({ baseCurrency: 'PLN' });
+    const user = userEvent.setup();
+    const client = createTestQueryClient();
+
+    render(
+      <QueryClientProvider client={client}>
+        <CreateBulkTransaction />
+      </QueryClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'cancel' }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/transactions/new', {
+      state: { returnTo: '/transactions' },
+    });
+
+    const kindSelect = screen.getByRole('combobox', { name: 'transactionKind' });
+
+    await user.selectOptions(kindSelect, 'standard');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'transfer');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'investment');
+    expect(screen.getByLabelText('currency')).toHaveValue('PLN');
+
+    await user.selectOptions(kindSelect, 'exchange');
+    expect(screen.getByLabelText('expenseCurrency')).toHaveValue('');
+    expect(screen.getByLabelText('incomeCurrency')).toHaveValue('');
   });
 });
