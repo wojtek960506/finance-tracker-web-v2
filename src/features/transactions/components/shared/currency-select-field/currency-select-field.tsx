@@ -12,7 +12,7 @@ import {
   ComboboxList,
 } from '@/components/ui/combobox';
 
-type CurrencyOption = {
+export type CurrencyOption = {
   code: string;
   name: string;
 };
@@ -25,6 +25,8 @@ type CurrencySelectFieldProps = {
   emptyMessage: string;
   showClear?: boolean;
   className?: string;
+  options?: CurrencyOption[];
+  isLoading?: boolean;
 };
 
 export const CurrencySelectField = ({
@@ -35,18 +37,24 @@ export const CurrencySelectField = ({
   emptyMessage,
   showClear = true,
   className,
+  options,
+  isLoading: isLoadingProp,
 }: CurrencySelectFieldProps) => {
-  const { data = [], isLoading } = useQuery({
+  const hasPreloadedOptions = options !== undefined;
+  const { data = [], isLoading: isQueryLoading } = useQuery({
     queryKey: ['currencies'],
     queryFn: async () => await getCurrencies(),
+    enabled: !hasPreloadedOptions,
   });
-  const selectedCurrency = data.find((currency) => currency.code === value) ?? null;
+  const items = options ?? data;
+  const isLoading = isLoadingProp ?? (hasPreloadedOptions ? false : isQueryLoading);
+  const selectedCurrency = items.find((currency) => currency.code === value) ?? null;
   const formatCurrencyLabel = (currency: CurrencyOption) =>
     `${currency.code} ${currency.name}`;
 
   return (
     <Combobox<CurrencyOption>
-      items={data}
+      items={items}
       value={selectedCurrency}
       disabled={isLoading}
       itemToStringLabel={formatCurrencyLabel}

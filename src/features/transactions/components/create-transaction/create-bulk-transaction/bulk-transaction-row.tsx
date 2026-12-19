@@ -12,12 +12,14 @@ import { InvestmentRowFields } from './investment-row-fields';
 import { StandardRowFields } from './standard-row-fields';
 import { TransferRowFields } from './transfer-row-fields';
 import type { BulkTransactionFormValues, BulkTransactionKind } from './types';
+import type { BulkSelectOptions } from './use-create-bulk-transaction';
 import { getDeleteActionLabel } from './utils';
 
 type BulkTransactionRowProps = {
   form: UseFormReturn<BulkTransactionFormValues>;
   index: number;
   kind: BulkTransactionKind | '';
+  selectOptions: BulkSelectOptions;
   isDeleteDisabled: boolean;
   showLabels: boolean;
   registerKindSelectTrigger: (node: HTMLButtonElement | null) => void;
@@ -31,6 +33,7 @@ export const BulkTransactionRow = memo(
     form,
     index,
     kind,
+    selectOptions,
     isDeleteDisabled,
     showLabels,
     registerKindSelectTrigger,
@@ -60,17 +63,39 @@ export const BulkTransactionRow = memo(
     const renderRowFields = () => {
       switch (kind) {
         case 'standard':
-          return <StandardRowFields form={form} index={index} showLabels={showLabels} />;
+          return (
+            <StandardRowFields
+              form={form}
+              index={index}
+              showLabels={showLabels}
+              selectOptions={selectOptions}
+            />
+          );
         case 'transfer':
-          return <TransferRowFields form={form} index={index} showLabels={showLabels} />;
+          return (
+            <TransferRowFields
+              form={form}
+              index={index}
+              showLabels={showLabels}
+              selectOptions={selectOptions}
+            />
+          );
         case 'exchange':
-          return <ExchangeRowFields form={form} index={index} showLabels={showLabels} />;
+          return (
+            <ExchangeRowFields
+              form={form}
+              index={index}
+              showLabels={showLabels}
+              selectOptions={selectOptions}
+            />
+          );
         case 'investment':
           return (
             <InvestmentRowFields
               form={form}
               index={index}
               showLabels={showLabels}
+              selectOptions={selectOptions}
               onAddNewInstrument={handleAddNewInstrument}
             />
           );

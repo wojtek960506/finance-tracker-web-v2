@@ -18,18 +18,22 @@ import {
 } from './consts';
 import { StandardTransactionTypeSelect } from './standard-transaction-type-select';
 import type { BulkTransactionFormValues } from './types';
+import type { BulkSelectOptions } from './use-create-bulk-transaction';
 
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
+
+const EXCLUDED_STANDARD_CATEGORIES = [TRANSFER_CATEGORY, EXCHANGE_CATEGORY];
 
 type StandardRowFieldsProps = {
   form: UseFormReturn<BulkTransactionFormValues>;
   index: number;
   showLabels: boolean;
+  selectOptions: BulkSelectOptions;
 };
 
 export const StandardRowFields = memo(
-  ({ form, index, showLabels }: StandardRowFieldsProps) => {
+  ({ form, index, showLabels, selectOptions }: StandardRowFieldsProps) => {
     const { t } = useTranslation('transactions');
     const { errors: formErrors } = useFormState({
       control: form.control,
@@ -120,6 +124,8 @@ export const StandardRowFields = memo(
                 placeholder=""
                 searchPlaceholder=""
                 emptyMessage={t('noCurrenciesFound')}
+                options={selectOptions.currencies}
+                isLoading={selectOptions.isCurrenciesLoading}
               />
             )}
           />
@@ -138,7 +144,8 @@ export const StandardRowFields = memo(
                 onChange={field.onChange}
                 placeholder=""
                 includeSystem
-                excludedSystemNames={[TRANSFER_CATEGORY, EXCHANGE_CATEGORY]}
+                excludedSystemNames={EXCLUDED_STANDARD_CATEGORIES}
+                preloadedOptions={selectOptions.categories}
               />
             )}
           />
@@ -158,6 +165,7 @@ export const StandardRowFields = memo(
                 value={field.value}
                 onChange={field.onChange}
                 placeholder=""
+                preloadedOptions={selectOptions.paymentMethods}
               />
             )}
           />
@@ -179,6 +187,7 @@ export const StandardRowFields = memo(
                 value={field.value}
                 onChange={field.onChange}
                 placeholder=""
+                preloadedOptions={selectOptions.accounts}
               />
             )}
           />

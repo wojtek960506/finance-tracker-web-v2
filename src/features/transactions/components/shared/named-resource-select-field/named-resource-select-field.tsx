@@ -10,6 +10,8 @@ import {
 import { getFavoriteIcon } from '@transactions/components/shared';
 import { getTransactionNamedResourceLabel } from '@transactions/utils';
 
+import { EMPTY_EXCLUDED_SYSTEM_NAMES, groupAndSortNamedResources } from './utils';
+
 import {
   Select,
   SelectContent,
@@ -21,6 +23,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+export type PreloadedNamedResourceOptions = {
+  favoriteResources: INamedResource[];
+  otherResources: INamedResource[];
+  isLoading: boolean;
+};
+
 type NamedResourceSelectFieldProps = {
   kind: NamedResourceKind;
   value: string;
@@ -30,7 +38,10 @@ type NamedResourceSelectFieldProps = {
   clearLabel?: string;
   includeSystem?: boolean;
   excludedSystemNames?: string[];
+  preloadedOptions?: PreloadedNamedResourceOptions;
 };
+
+const EMPTY_RESOURCES: INamedResource[] = [];
 
 const renderResourceOption = (
   resource: INamedResource,
@@ -55,63 +66,57 @@ export const NamedResourceSelectField = ({
   clearable = false,
   clearLabel,
   includeSystem = kind !== 'categories',
-  excludedSystemNames = [],
+  excludedSystemNames = EMPTY_EXCLUDED_SYSTEM_NAMES,
+  preloadedOptions,
 }: NamedResourceSelectFieldProps) => {
   const { t: tNamedResources, i18n } = useTranslation('namedResources');
+  const hasPreloadedOptions = preloadedOptions !== undefined;
 
-  const { data = [], isLoading } = useQuery({
+  const { data = [], isLoading: isQueryLoading } = useQuery({
     queryKey: [kind],
     queryFn: async () => await getNamedResources(kind),
+    enabled: !hasPreloadedOptions,
   });
   const collator = useMemo(
     () =>
-      new Intl.Collator(i18n.language, {
-        sensitivity: 'base',
-        numeric: true,
-      }),
-    [i18n.language],
+      hasPreloadedOptions
+        ? null
+        : new Intl.Collator(i18n.language, {
+            sensitivity: 'base',
+            numeric: true,
+          }),
+    [hasPreloadedOptions, i18n.language],
   );
 
-  const availableResources = useMemo(
-    () =>
-      data.filter((resource) => {
-        if (resource.type !== 'system') {
-          return true;
-        }
+  const computedOptions = useMemo(() => {
+    if (hasPreloadedOptions || !collator) {
+      return {
+        favoriteResources: EMPTY_RESOURCES,
+        otherResources: EMPTY_RESOURCES,
+      };
+    }
 
-        if (!includeSystem) {
-          return false;
-        }
+    return groupAndSortNamedResources({
+      resources: data,
+      includeSystem,
+      excludedSystemNames,
+      collator,
+      tNamedResources,
+    });
+  }, [
+    collator,
+    data,
+    excludedSystemNames,
+    hasPreloadedOptions,
+    includeSystem,
+    tNamedResources,
+  ]);
 
-        return !excludedSystemNames.includes(resource.name);
-      }),
-    [data, excludedSystemNames, includeSystem],
-  );
-  const sortResourcesByDisplayLabel = useMemo(
-    () => (resources: INamedResource[]) =>
-      [...resources].sort((left, right) =>
-        collator.compare(
-          getTransactionNamedResourceLabel(left, tNamedResources),
-          getTransactionNamedResourceLabel(right, tNamedResources),
-        ),
-      ),
-    [collator, tNamedResources],
-  );
-
-  const favoriteResources = useMemo(
-    () =>
-      sortResourcesByDisplayLabel(
-        availableResources.filter((resource) => resource.isFavorite),
-      ),
-    [availableResources, sortResourcesByDisplayLabel],
-  );
-  const otherResources = useMemo(
-    () =>
-      sortResourcesByDisplayLabel(
-        availableResources.filter((resource) => !resource.isFavorite),
-      ),
-    [availableResources, sortResourcesByDisplayLabel],
-  );
+  const favoriteResources =
+    preloadedOptions?.favoriteResources ?? computedOptions.favoriteResources;
+  const otherResources =
+    preloadedOptions?.otherResources ?? computedOptions.otherResources;
+  const isLoading = preloadedOptions?.isLoading ?? isQueryLoading;
 
   return (
     <SelectControl

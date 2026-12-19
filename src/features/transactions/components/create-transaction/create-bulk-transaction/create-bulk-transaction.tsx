@@ -33,6 +33,7 @@ export const CreateBulkTransaction = () => {
     handleConfirmDiscard,
     handleOpenCreateInstrumentModal,
     handleCreateInstrumentSuccess,
+    selectOptions,
   } = useCreateBulkTransaction();
 
   const handleAddRow = useCallback(() => {
@@ -65,6 +66,7 @@ export const CreateBulkTransaction = () => {
                   form={form}
                   index={index}
                   kind={kind}
+                  selectOptions={selectOptions}
                   isDeleteDisabled={fields.length === 1 && kind === ''}
                   showLabels={showLabels}
                   registerKindSelectTrigger={registerKindSelectTrigger(index)}

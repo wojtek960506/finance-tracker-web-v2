@@ -16,6 +16,7 @@ import {
   INLINE_FIELD_CLASS_NAME,
 } from './consts';
 import type { BulkTransactionFormValues } from './types';
+import type { BulkSelectOptions } from './use-create-bulk-transaction';
 
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
@@ -24,10 +25,11 @@ type ExchangeRowFieldsProps = {
   form: UseFormReturn<BulkTransactionFormValues>;
   index: number;
   showLabels: boolean;
+  selectOptions: BulkSelectOptions;
 };
 
 export const ExchangeRowFields = memo(
-  ({ form, index, showLabels }: ExchangeRowFieldsProps) => {
+  ({ form, index, showLabels, selectOptions }: ExchangeRowFieldsProps) => {
     const { t } = useTranslation('transactions');
     const { errors: formErrors } = useFormState({
       control: form.control,
@@ -99,6 +101,8 @@ export const ExchangeRowFields = memo(
                 placeholder=""
                 searchPlaceholder=""
                 emptyMessage={t('noCurrenciesFound')}
+                options={selectOptions.currencies}
+                isLoading={selectOptions.isCurrenciesLoading}
               />
             )}
           />
@@ -146,6 +150,8 @@ export const ExchangeRowFields = memo(
                 placeholder=""
                 searchPlaceholder=""
                 emptyMessage={t('noCurrenciesFound')}
+                options={selectOptions.currencies}
+                isLoading={selectOptions.isCurrenciesLoading}
               />
             )}
           />
@@ -165,6 +171,7 @@ export const ExchangeRowFields = memo(
                 value={field.value}
                 onChange={field.onChange}
                 placeholder=""
+                preloadedOptions={selectOptions.paymentMethods}
               />
             )}
           />
@@ -186,6 +193,7 @@ export const ExchangeRowFields = memo(
                 value={field.value}
                 onChange={field.onChange}
                 placeholder=""
+                preloadedOptions={selectOptions.accounts}
               />
             )}
           />
@@ -207,6 +215,7 @@ export const ExchangeRowFields = memo(
                 value={field.value}
                 onChange={field.onChange}
                 placeholder=""
+                preloadedOptions={selectOptions.accounts}
               />
             )}
           />

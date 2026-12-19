@@ -12,6 +12,7 @@ import { getDefaultBulkTransactionRowValues } from '../utils';
 import { useBulkDiscardModal } from './use-bulk-discard-modal';
 import { useBulkRowActions } from './use-bulk-row-actions';
 import { useBulkRowFocus } from './use-bulk-row-focus';
+import { useBulkSelectOptions } from './use-bulk-select-options';
 import { useBulkSubmit } from './use-bulk-submit';
 
 export const useCreateBulkTransaction = () => {
@@ -81,6 +82,8 @@ export const useCreateBulkTransaction = () => {
     returnTo,
   });
 
+  const selectOptions = useBulkSelectOptions();
+
   const handleOpenCreateInstrumentModal = useCallback((index: number) => {
     setCreateInstrumentRowIndex(index);
   }, []);
@@ -116,5 +119,6 @@ export const useCreateBulkTransaction = () => {
     handleConfirmDiscard,
     handleOpenCreateInstrumentModal,
     handleCreateInstrumentSuccess,
+    selectOptions,
   };
 };
